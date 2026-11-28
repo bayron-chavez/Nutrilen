@@ -1,0 +1,950 @@
+/* ==========================================================================
+   NutriLens — Sistema de Diseño Editorial Atlético (Bootstrap 5 + MWG)
+   ========================================================================== */
+
+:root {
+  --target-size: 24px;
+  --font-display: var(--font-space), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Paleta Editorial Atlética: Papel Técnico (Light) / Carbón Mate (Dark) */
+  --nl-bg-light: #f6f5f0;
+  --nl-bg-dark: #0f100e;
+  --nl-surface-light: #ffffff;
+  --nl-surface-dark: #171816;
+  --nl-surface-elevated-light: #eceae2;
+  --nl-surface-elevated-dark: #21231f;
+  --nl-border-light: #dcd9cf;
+  --nl-border-dark: #2e312b;
+  --nl-text-light: #141413;
+  --nl-text-dark: #f3f2ed;
+  --nl-muted-light: #595750;
+  --nl-muted-dark: #a3a198;
+
+  /* Acento principal (Naranja señal) y CTA de alto contraste */
+  --nl-brand-light: #c93f14;
+  --nl-brand-dark: #ff6b3d;
+  --nl-brand-contrast-light: #ffffff;
+  --nl-brand-contrast-dark: #0f100e;
+  --nl-brand-soft-light: #fbece6;
+  --nl-brand-soft-dark: #2e1d17;
+
+  /* Macros, hidratación y estados */
+  --nl-protein-light: #2563eb;
+  --nl-protein-dark: #60a5fa;
+  --nl-carbs-light: #b45309;
+  --nl-carbs-dark: #fbbf24;
+  --nl-fat-light: #be185d;
+  --nl-fat-dark: #f472b6;
+  --nl-water-light: #0e7490;
+  --nl-water-dark: #22d3ee;
+  --nl-ok-light: #15803d;
+  --nl-ok-dark: #4ade80;
+  --nl-danger-light: #dc2626;
+  --nl-danger-dark: #f87171;
+  --nl-danger-bg-light: #fef2f2;
+  --nl-danger-bg-dark: #3b171b;
+
+  --nl-scrollbar-track-light: #eae7de;
+  --nl-scrollbar-track-dark: #171816;
+  --nl-scrollbar-thumb-light: #7c7970;
+  --nl-scrollbar-thumb-dark: #4b4e46;
+
+  /* Fallbacks para navegadores sin light-dark() */
+  --nl-bg: var(--nl-bg-light);
+  --nl-surface: var(--nl-surface-light);
+  --nl-surface-elevated: var(--nl-surface-elevated-light);
+  --nl-border: var(--nl-border-light);
+  --nl-text: var(--nl-text-light);
+  --nl-muted: var(--nl-muted-light);
+  --nl-brand: var(--nl-brand-light);
+  --nl-brand-contrast: var(--nl-brand-contrast-light);
+  --nl-brand-soft: var(--nl-brand-soft-light);
+  --nl-protein: var(--nl-protein-light);
+  --nl-carbs: var(--nl-carbs-light);
+  --nl-fat: var(--nl-fat-light);
+  --nl-water: var(--nl-water-light);
+  --nl-ok: var(--nl-ok-light);
+  --nl-danger: var(--nl-danger-light);
+  --nl-danger-bg: var(--nl-danger-bg-light);
+  --nl-scrollbar-track: var(--nl-scrollbar-track-light);
+  --nl-scrollbar-thumb: var(--nl-scrollbar-thumb-light);
+
+  @media (prefers-color-scheme: dark) {
+    --nl-bg: var(--nl-bg-dark);
+    --nl-surface: var(--nl-surface-dark);
+    --nl-surface-elevated: var(--nl-surface-elevated-dark);
+    --nl-border: var(--nl-border-dark);
+    --nl-text: var(--nl-text-dark);
+    --nl-muted: var(--nl-muted-dark);
+    --nl-brand: var(--nl-brand-dark);
+    --nl-brand-contrast: var(--nl-brand-contrast-dark);
+    --nl-brand-soft: var(--nl-brand-soft-dark);
+    --nl-protein: var(--nl-protein-dark);
+    --nl-carbs: var(--nl-carbs-dark);
+    --nl-fat: var(--nl-fat-dark);
+    --nl-water: var(--nl-water-dark);
+    --nl-ok: var(--nl-ok-dark);
+    --nl-danger: var(--nl-danger-dark);
+    --nl-danger-bg: var(--nl-danger-bg-dark);
+    --nl-scrollbar-track: var(--nl-scrollbar-track-dark);
+    --nl-scrollbar-thumb: var(--nl-scrollbar-thumb-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --nl-bg: light-dark(var(--nl-bg-light), var(--nl-bg-dark));
+    --nl-surface: light-dark(var(--nl-surface-light), var(--nl-surface-dark));
+    --nl-surface-elevated: light-dark(
+      var(--nl-surface-elevated-light),
+      var(--nl-surface-elevated-dark)
+    );
+    --nl-border: light-dark(var(--nl-border-light), var(--nl-border-dark));
+    --nl-text: light-dark(var(--nl-text-light), var(--nl-text-dark));
+    --nl-muted: light-dark(var(--nl-muted-light), var(--nl-muted-dark));
+    --nl-brand: light-dark(var(--nl-brand-light), var(--nl-brand-dark));
+    --nl-brand-contrast: light-dark(
+      var(--nl-brand-contrast-light),
+      var(--nl-brand-contrast-dark)
+    );
+    --nl-brand-soft: light-dark(var(--nl-brand-soft-light), var(--nl-brand-soft-dark));
+    --nl-protein: light-dark(var(--nl-protein-light), var(--nl-protein-dark));
+    --nl-carbs: light-dark(var(--nl-carbs-light), var(--nl-carbs-dark));
+    --nl-fat: light-dark(var(--nl-fat-light), var(--nl-fat-dark));
+    --nl-water: light-dark(var(--nl-water-light), var(--nl-water-dark));
+    --nl-ok: light-dark(var(--nl-ok-light), var(--nl-ok-dark));
+    --nl-danger: light-dark(var(--nl-danger-light), var(--nl-danger-dark));
+    --nl-danger-bg: light-dark(var(--nl-danger-bg-light), var(--nl-danger-bg-dark));
+    --nl-scrollbar-track: light-dark(
+      var(--nl-scrollbar-track-light),
+      var(--nl-scrollbar-track-dark)
+    );
+    --nl-scrollbar-thumb: light-dark(
+      var(--nl-scrollbar-thumb-light),
+      var(--nl-scrollbar-thumb-dark)
+    );
+  }
+
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--nl-brand);
+  scrollbar-color: var(--nl-scrollbar-thumb) var(--nl-scrollbar-track);
+}
+
+/* Fallback de selector manual de tema para navegadores sin soporte de light-dark() */
+@supports not (color: light-dark(white, black)) {
+  :root[data-bs-theme='dark'] {
+    --nl-bg: var(--nl-bg-dark);
+    --nl-surface: var(--nl-surface-dark);
+    --nl-surface-elevated: var(--nl-surface-elevated-dark);
+    --nl-border: var(--nl-border-dark);
+    --nl-text: var(--nl-text-dark);
+    --nl-muted: var(--nl-muted-dark);
+    --nl-brand: var(--nl-brand-dark);
+    --nl-brand-contrast: var(--nl-brand-contrast-dark);
+    --nl-brand-soft: var(--nl-brand-soft-dark);
+    --nl-protein: var(--nl-protein-dark);
+    --nl-carbs: var(--nl-carbs-dark);
+    --nl-fat: var(--nl-fat-dark);
+    --nl-water: var(--nl-water-dark);
+    --nl-ok: var(--nl-ok-dark);
+    --nl-danger: var(--nl-danger-dark);
+    --nl-danger-bg: var(--nl-danger-bg-dark);
+    --nl-scrollbar-track: var(--nl-scrollbar-track-dark);
+    --nl-scrollbar-thumb: var(--nl-scrollbar-thumb-dark);
+  }
+
+  :root[data-bs-theme='light'] {
+    --nl-bg: var(--nl-bg-light);
+    --nl-surface: var(--nl-surface-light);
+    --nl-surface-elevated: var(--nl-surface-elevated-light);
+    --nl-border: var(--nl-border-light);
+    --nl-text: var(--nl-text-light);
+    --nl-muted: var(--nl-muted-light);
+    --nl-brand: var(--nl-brand-light);
+    --nl-brand-contrast: var(--nl-brand-contrast-light);
+    --nl-brand-soft: var(--nl-brand-soft-light);
+    --nl-protein: var(--nl-protein-light);
+    --nl-carbs: var(--nl-carbs-light);
+    --nl-fat: var(--nl-fat-light);
+    --nl-water: var(--nl-water-light);
+    --nl-ok: var(--nl-ok-light);
+    --nl-danger: var(--nl-danger-light);
+    --nl-danger-bg: var(--nl-danger-bg-light);
+    --nl-scrollbar-track: var(--nl-scrollbar-track-light);
+    --nl-scrollbar-thumb: var(--nl-scrollbar-thumb-light);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.5;
+  background-color: var(--nl-bg);
+  color: var(--nl-text);
+  overflow-wrap: break-word;
+  min-block-size: 100dvh;
+
+  /* Integración con Bootstrap 5 */
+  --bs-body-bg: var(--nl-bg);
+  --bs-body-color: var(--nl-text);
+  --bs-secondary-color: var(--nl-muted);
+  --bs-card-bg: var(--nl-surface);
+  --bs-border-color: var(--nl-border);
+  --bs-tertiary-bg: var(--nl-surface-elevated);
+  --bs-primary: var(--nl-brand);
+  --bs-primary-rgb: 255, 107, 61;
+}
+
+h1,
+h2,
+h3,
+.nl-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+.nl-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tamaños mínimos táctiles WCAG 2.5.5 / 2.5.8 */
+:where(
+    button,
+    select,
+    textarea,
+    input:not([type='checkbox'], [type='radio'], [type='file']),
+    [role='button'],
+    .bottom-nav a,
+    label:has(input[type='checkbox'], input[type='radio'])
+  ) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+/* Interacciones naturales: estados diferenciados en hover, active y foco */
+:where(button, [role='button'], .btn) {
+  transition:
+    transform 130ms ease-out,
+    box-shadow 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+:where(button, [role='button'], .btn):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Layout móvil-first, Cabecera y Barra Inferior
+   ========================================================================== */
+
+.nl-app-container {
+  max-inline-size: 680px;
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+  padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.nl-auth-shell {
+  max-inline-size: 680px;
+  margin-inline: auto;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 1.5rem;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+}
+
+.nl-card {
+  background-color: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.nl-surface-elevated {
+  background-color: var(--nl-surface-elevated);
+  border: 1px solid var(--nl-border);
+  border-radius: 0.75rem;
+}
+
+.nl-monogram {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.55rem;
+  background-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: -0.04em;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nl-brand-btn {
+  background-color: var(--nl-brand);
+  border: 1px solid var(--nl-brand);
+  color: var(--nl-brand-contrast);
+  font-weight: 700;
+}
+
+.nl-brand-btn:hover:not(:disabled),
+.nl-brand-btn:focus-visible:not(:disabled) {
+  background-color: var(--nl-brand);
+  border-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--nl-brand) 32%, transparent);
+}
+
+.nl-ghost-btn {
+  background-color: var(--nl-surface-elevated);
+  border: 1px solid var(--nl-border);
+  color: var(--nl-text);
+  font-weight: 600;
+}
+
+.nl-ghost-btn:hover:not(:disabled) {
+  background-color: var(--nl-surface);
+  border-color: var(--nl-muted);
+  color: var(--nl-text);
+}
+
+.nl-brand-text {
+  color: var(--nl-brand);
+}
+
+.nl-muted {
+  color: var(--nl-muted);
+}
+
+.nl-section-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--nl-muted);
+}
+
+.nl-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background-color: var(--nl-surface);
+  color: var(--nl-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nl-accent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background-color: var(--nl-brand-soft);
+  color: var(--nl-brand);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Integración de controles Bootstrap con los tokens editoriales */
+.form-control,
+.form-select {
+  background-color: var(--nl-bg);
+  border-color: var(--nl-border);
+  color: var(--nl-text);
+  border-radius: 0.7rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--nl-bg);
+  border-color: var(--nl-brand);
+  color: var(--nl-text);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--nl-brand) 20%, transparent);
+}
+
+.list-group-item {
+  background-color: var(--nl-bg);
+  border-color: var(--nl-border);
+  color: var(--nl-text);
+}
+
+.btn-outline-secondary {
+  border-color: var(--nl-border);
+  color: var(--nl-text);
+}
+
+.btn-outline-secondary:hover:not(:disabled) {
+  background-color: var(--nl-surface-elevated);
+  border-color: var(--nl-muted);
+  color: var(--nl-text);
+}
+
+/* Cabecera sticky */
+.nl-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: color-mix(in oklab, var(--nl-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nl-border);
+  padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+}
+
+/* Barra inferior anclada estilo Stitch (sin FAB gigante flotante) */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background-color: color-mix(in oklab, var(--nl-surface) 94%, transparent);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--nl-border);
+  padding-top: 0.4rem;
+  padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+.bottom-nav-inner {
+  max-inline-size: 680px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bottom-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  text-decoration: none;
+  color: var(--nl-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.25rem;
+  border-radius: 0.75rem;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.bottom-nav-link:hover {
+  color: var(--nl-text);
+}
+
+.bottom-nav-link.active {
+  color: var(--nl-brand);
+  background-color: var(--nl-brand-soft);
+}
+
+.bottom-nav-scan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  text-decoration: none;
+  background-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.25rem;
+  border-radius: 0.85rem;
+}
+
+.bottom-nav-scan:hover {
+  color: var(--nl-brand-contrast);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--nl-brand) 30%, transparent);
+}
+
+/* ==========================================================================
+   Tira Semanal, Barras de Progreso y Comidas
+   ========================================================================== */
+
+.nl-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.3rem;
+  background-color: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  border-radius: 0.9rem;
+}
+
+.nl-week-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.45rem 0.2rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--nl-text);
+  cursor: pointer;
+}
+
+.nl-week-pill:hover:not(.active) {
+  background-color: var(--nl-surface-elevated);
+}
+
+.nl-week-pill.active {
+  background-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+}
+
+.nl-progress-track {
+  inline-size: 100%;
+  block-size: 8px;
+  border-radius: 999px;
+  background-color: var(--nl-surface-elevated);
+  overflow: hidden;
+}
+
+.nl-progress-track--sm {
+  block-size: 5px;
+}
+
+.nl-progress-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  transition: inline-size 0.3s ease;
+}
+
+.meal-list-container {
+  container: meal-list / inline-size;
+}
+
+.nl-meal-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  inline-size: 100%;
+  text-align: start;
+  padding: 0.75rem;
+  background-color: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  border-radius: 0.95rem;
+  color: var(--nl-text);
+}
+
+.nl-meal-row:hover {
+  border-color: var(--nl-muted);
+}
+
+.nl-meal-thumb {
+  inline-size: 3.35rem;
+  block-size: 3.35rem;
+  border-radius: 0.7rem;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--nl-border);
+}
+
+.nl-meal-thumb-placeholder {
+  inline-size: 3.35rem;
+  block-size: 3.35rem;
+  border-radius: 0.7rem;
+  background-color: var(--nl-surface-elevated);
+  border: 1px solid var(--nl-border);
+  color: var(--nl-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nl-pending-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px dashed var(--nl-border);
+  border-radius: 0.85rem;
+  background-color: transparent;
+  color: var(--nl-muted);
+}
+
+@container meal-list (inline-size < 340px) {
+  .nl-meal-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
+   Escáner: Visor, Selector de Categorías y Steppers
+   ========================================================================== */
+
+.nl-viewfinder {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid var(--nl-border);
+  background-color: var(--nl-surface-elevated);
+  overflow: hidden;
+}
+
+.nl-viewfinder-corner {
+  position: absolute;
+  inline-size: 16px;
+  block-size: 16px;
+  border-color: var(--nl-brand);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nl-viewfinder-corner--tl {
+  top: 10px;
+  left: 10px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 4px;
+}
+
+.nl-viewfinder-corner--tr {
+  top: 10px;
+  right: 10px;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 4px;
+}
+
+.nl-viewfinder-corner--bl {
+  bottom: 10px;
+  left: 10px;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 4px;
+}
+
+.nl-viewfinder-corner--br {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 4px;
+}
+
+.nl-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.nl-cat-pill {
+  flex: 1 1 auto;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--nl-border);
+  background-color: var(--nl-surface);
+  color: var(--nl-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.nl-cat-pill.active {
+  background-color: var(--nl-brand);
+  border-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+  font-weight: 700;
+}
+
+.nl-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--nl-border);
+  background-color: var(--nl-surface);
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+
+.nl-stepper button {
+  border: 0;
+  background: transparent;
+  color: var(--nl-text);
+  padding: 0.25rem 0.6rem;
+  font-weight: 700;
+}
+
+.nl-stepper button:hover {
+  background-color: var(--nl-surface-elevated);
+}
+
+/* ==========================================================================
+   Diálogos nativos (<dialog>)
+   ========================================================================== */
+
+dialog.nl-dialog {
+  margin: auto;
+  max-inline-size: min(94vw, 560px);
+  inline-size: 100%;
+  max-block-size: min(88dvh, 760px);
+  border: 1px solid var(--nl-border);
+  border-radius: 1.15rem;
+  background-color: var(--nl-surface);
+  color: var(--nl-text);
+  padding: 0;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+
+dialog.nl-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.nl-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.nl-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(10 11 9 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.nl-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--nl-border);
+}
+
+.nl-dialog-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.nl-dialog-body {
+  padding: 1.15rem 1.25rem;
+  overflow-y: auto;
+}
+
+.nl-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--nl-border);
+}
+
+/* ==========================================================================
+   Validación de formularios (:user-invalid)
+   ========================================================================== */
+
+.nl-hint {
+  display: block;
+  color: var(--nl-muted);
+  font-size: 0.84rem;
+  margin-bottom: 0.35rem;
+}
+
+.nl-error-msg {
+  display: none;
+  color: var(--nl-danger);
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+  font-weight: 500;
+}
+
+.nl-field :is(input:user-invalid, input.user-invalid-fallback, select:user-invalid) {
+  border-color: var(--nl-danger);
+  background-color: var(--nl-danger-bg);
+}
+
+.nl-field :is(input:user-invalid, input.user-invalid-fallback, select:user-invalid) ~ .nl-error-msg,
+.nl-field:has(:is(input:user-invalid, input.user-invalid-fallback)) > .nl-error-msg {
+  display: block;
+}
+
+.nl-field :is(input:user-valid, input.user-valid-fallback) {
+  border-color: var(--nl-ok);
+}
+
+.nl-rules-list {
+  color: var(--nl-muted);
+  font-size: 0.82rem;
+  padding-left: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.nl-field:has(input:user-invalid, input.user-invalid-fallback) .nl-rules-list {
+  color: var(--nl-danger);
+  font-weight: 600;
+}
+
+.nl-field:has(input:user-valid, input.user-valid-fallback) .nl-rules-list {
+  visibility: hidden;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   Calendario mensual en Historial
+   ========================================================================== */
+
+.nl-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.nl-calendar-day {
+  min-block-size: max(var(--target-size), 2.75rem);
+  border-radius: 0.65rem;
+  border: 1px solid var(--nl-border);
+  background-color: var(--nl-bg);
+  color: var(--nl-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.25rem 0.1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.nl-calendar-day:hover:not(.selected) {
+  background-color: var(--nl-surface-elevated);
+}
+
+.nl-calendar-day.selected {
+  background-color: var(--nl-brand);
+  border-color: var(--nl-brand);
+  color: var(--nl-brand-contrast);
+}
+
+/* Indicadores accesibles de forma + color (círculo vs cuadrado) */
+.nl-calendar-marker-goal {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background-color: var(--nl-brand);
+}
+
+.nl-calendar-day.selected .nl-calendar-marker-goal {
+  background-color: var(--nl-brand-contrast);
+}
+
+.nl-calendar-marker-partial {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 1.5px;
+  background-color: var(--nl-carbs);
+}
+
+.nl-calendar-day.selected .nl-calendar-marker-partial {
+  background-color: var(--nl-brand-contrast);
+}
+
+.nl-calendar-marker-empty {
+  inline-size: 6px;
+  block-size: 6px;
+}
+
+/* ==========================================================================
+   Forced Colors Mode (Windows High Contrast)
+   ========================================================================== */
+@media (forced-colors: active) {
+  .nl-card,
+  .nl-surface-elevated,
+  .nl-progress-track,
+  .nl-meal-row,
+  .nl-calendar-day,
+  .nl-week-pill.active,
+  .bottom-nav-link.active,
+  .bottom-nav-scan {
+    border: 1px solid CanvasText;
+  }
+
+  .nl-progress-fill,
+  .nl-calendar-marker-goal,
+  .nl-calendar-marker-partial {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* Scrollbar fallback */
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--nl-scrollbar-thumb);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--nl-scrollbar-track);
+  }
+}
