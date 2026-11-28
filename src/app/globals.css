@@ -187,10 +187,18 @@
   :root {
     --target-size: 44px;
   }
+
+  .form-control,
+  .form-select {
+    font-size: 1rem;
+  }
 }
 
 html {
   scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -200,6 +208,8 @@ body {
   color: var(--nl-text);
   overflow-wrap: break-word;
   min-block-size: 100dvh;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
 
   /* Integración con Bootstrap 5 */
   --bs-body-bg: var(--nl-bg);
@@ -278,13 +288,16 @@ video {
    ========================================================================== */
 
 .nl-app-container {
+  inline-size: 100%;
   max-inline-size: 680px;
   margin-inline: auto;
-  padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-start: max(0.85rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.85rem, env(safe-area-inset-right, 0px));
   padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .nl-auth-shell {
+  inline-size: 100%;
   max-inline-size: 680px;
   margin-inline: auto;
   min-block-size: 100dvh;
@@ -292,10 +305,13 @@ video {
   flex-direction: column;
   justify-content: center;
   padding-block: 1.5rem;
-  padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-start: max(0.85rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.85rem, env(safe-area-inset-right, 0px));
 }
 
 .nl-card {
+  min-inline-size: 0;
+  max-inline-size: 100%;
   background-color: var(--nl-surface);
   border: 1px solid var(--nl-border);
   border-radius: 1rem;
@@ -396,6 +412,8 @@ video {
 /* Integración de controles Bootstrap con los tokens editoriales */
 .form-control,
 .form-select {
+  max-inline-size: 100%;
+  min-inline-size: 0;
   background-color: var(--nl-bg);
   border-color: var(--nl-border);
   color: var(--nl-text);
@@ -432,6 +450,7 @@ video {
   position: sticky;
   top: 0;
   z-index: 20;
+  inline-size: 100%;
   background-color: color-mix(in oklab, var(--nl-bg) 88%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--nl-border);
@@ -441,11 +460,13 @@ video {
 /* Barra inferior anclada estilo Stitch (sin FAB gigante flotante) */
 .bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
-  z-index: 30;
-  background-color: color-mix(in oklab, var(--nl-surface) 94%, transparent);
+  z-index: 40;
+  inline-size: 100%;
+  transform: translateZ(0);
+  will-change: transform;
+  background-color: color-mix(in oklab, var(--nl-surface) 96%, transparent);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--nl-border);
   padding-top: 0.4rem;
@@ -464,6 +485,8 @@ video {
 }
 
 .bottom-nav-link {
+  min-inline-size: 0;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -471,9 +494,9 @@ video {
   gap: 0.18rem;
   text-decoration: none;
   color: var(--nl-muted);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.35rem 0.25rem;
+  padding: 0.35rem 0.15rem;
   border-radius: 0.75rem;
   transition:
     color 150ms ease-out,
@@ -490,6 +513,8 @@ video {
 }
 
 .bottom-nav-scan {
+  min-inline-size: 0;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -498,9 +523,9 @@ video {
   text-decoration: none;
   background-color: var(--nl-brand);
   color: var(--nl-brand-contrast);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.35rem 0.25rem;
+  padding: 0.35rem 0.15rem;
   border-radius: 0.85rem;
 }
 
@@ -524,12 +549,14 @@ video {
 }
 
 .nl-week-pill {
+  min-inline-size: 0;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  padding: 0.45rem 0.2rem;
+  padding: 0.45rem 0.15rem;
   border-radius: 0.65rem;
   border: 1px solid transparent;
   background-color: transparent;
@@ -853,6 +880,8 @@ dialog.nl-dialog::backdrop {
 }
 
 .nl-calendar-day {
+  min-inline-size: 0;
+  inline-size: 100%;
   min-block-size: max(var(--target-size), 2.75rem);
   border-radius: 0.65rem;
   border: 1px solid var(--nl-border);
