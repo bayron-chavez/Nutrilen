@@ -100,7 +100,7 @@ export async function analyzeMealImageWithGemini(params: {
     throw new Error('GEMINI_NOT_CONFIGURED');
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
   const model = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
 
   const sanitizedNote = params.userContext
