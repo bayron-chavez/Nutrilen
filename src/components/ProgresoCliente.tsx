@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { getLocalDateString, shiftDateString } from '@/lib/nutrition-calc';
-import type { WeightLog } from '@/types/nutrition';
-import { AppShell } from '@/components/AppShell';
-import { NativeDialog } from '@/components/NativeDialog';
+import { createClient } from '@/lib/supabase/cliente';
+import { getLocalDateString, shiftDateString } from '@/lib/calculo-nutricion';
+import type { WeightLog } from '@/types/nutricion';
+import { AppShell } from '@/components/EstructuraApp';
+import { NativeDialog } from '@/components/DialogoNativo';
 
 interface DailyCaloriePoint {
   date: string;

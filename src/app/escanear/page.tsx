@@ -1,15 +1,15 @@
-import { isSupabaseConfigured } from '@/lib/env';
+import { isSupabaseConfigured } from '@/lib/entorno';
 import {
   getDateStringInTimeZone,
   inferMealTypeInTimeZone,
-} from '@/lib/nutrition-calc';
+} from '@/lib/calculo-nutricion';
 import {
   getAuthenticatedSessionOrRedirect,
   getRequestTimeZone,
-} from '@/lib/server-auth';
-import type { MealType } from '@/types/nutrition';
-import { ScanMealClient } from '@/components/ScanMealClient';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+} from '@/lib/autenticacion-servidor';
+import type { MealType } from '@/types/nutricion';
+import { ScanMealClient } from '@/components/EscanearComidaCliente';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 const VALID_MEAL_TYPES: MealType[] = [
   'breakfast',

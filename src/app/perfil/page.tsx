@@ -1,10 +1,10 @@
-import { isSupabaseConfigured } from '@/lib/env';
+import { isSupabaseConfigured } from '@/lib/entorno';
 import {
   fetchUserProfileWithFallback,
   getAuthenticatedSessionOrRedirect,
-} from '@/lib/server-auth';
-import { ProfileClient } from '@/components/ProfileClient';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+} from '@/lib/autenticacion-servidor';
+import { ProfileClient } from '@/components/PerfilCliente';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 export default async function ProfilePage() {
   if (!isSupabaseConfigured()) {

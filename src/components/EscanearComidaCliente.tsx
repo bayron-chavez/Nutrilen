@@ -3,16 +3,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { compressMealImage, type CompressedImageResult } from '@/lib/image-compress';
-import { saveMealWithPhoto } from '@/lib/meals-client';
+import { compressMealImage, type CompressedImageResult } from '@/lib/compresion-imagen';
+import { saveMealWithPhoto } from '@/lib/comidas-cliente';
 import {
   MEAL_TYPE_OPTIONS,
   getLocalDateString,
   inferMealTypeByHour,
   sumMealItems,
-} from '@/lib/nutrition-calc';
-import type { AnalyzedFoodItem, MealType } from '@/types/nutrition';
-import { AppShell } from '@/components/AppShell';
+} from '@/lib/calculo-nutricion';
+import type { AnalyzedFoodItem, MealType } from '@/types/nutricion';
+import { AppShell } from '@/components/EstructuraApp';
 
 interface EditableFoodItem extends AnalyzedFoodItem {
   clientId: string;
@@ -538,7 +538,7 @@ export function ScanMealClient({
           {analyzing ? (
             <>
               <span className="spinner-border spinner-border-sm me-2" role="status" />
-              Analizando con Gemini IA...
+              Analizando con IA...
             </>
           ) : alreadyAnalyzedSameInput ? (
             <>

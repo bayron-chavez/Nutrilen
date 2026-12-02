@@ -1,11 +1,11 @@
-import { isSupabaseConfigured } from '@/lib/env';
-import { getDateStringInTimeZone } from '@/lib/nutrition-calc';
+import { isSupabaseConfigured } from '@/lib/entorno';
+import { getDateStringInTimeZone } from '@/lib/calculo-nutricion';
 import {
   getAuthenticatedSessionOrRedirect,
   getRequestTimeZone,
-} from '@/lib/server-auth';
-import { HistoryClient } from '@/components/HistoryClient';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+} from '@/lib/autenticacion-servidor';
+import { HistoryClient } from '@/components/HistorialCliente';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 export default async function HistoryPage() {
   if (!isSupabaseConfigured()) {

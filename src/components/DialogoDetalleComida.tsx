@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import type { Meal } from '@/types/nutrition';
-import { getMealTypeMeta } from '@/lib/nutrition-calc';
-import { NativeDialog } from '@/components/NativeDialog';
+import type { Meal } from '@/types/nutricion';
+import { getMealTypeMeta } from '@/lib/calculo-nutricion';
+import { NativeDialog } from '@/components/DialogoNativo';
 
 interface MealDetailDialogProps {
   meal: Meal | null;

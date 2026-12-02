@@ -1,5 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
-import { getSupabaseEnv } from '@/lib/env';
+import { getSupabaseEnv } from '@/lib/entorno';
 
 // Evita deadlocks de navigator.locks en React StrictMode o navegadores móviles
 const noOpLock = async <R>(

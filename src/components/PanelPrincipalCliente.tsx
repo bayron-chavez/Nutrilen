@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
-import { deleteMealSafely, signMealPhotoUrls } from '@/lib/meals-client';
-import type { Meal, MealType, Profile, WaterLog } from '@/types/nutrition';
+import { createClient } from '@/lib/supabase/cliente';
+import { deleteMealSafely, signMealPhotoUrls } from '@/lib/comidas-cliente';
+import type { Meal, MealType, Profile, WaterLog } from '@/types/nutricion';
 import {
   MEAL_TYPE_OPTIONS,
   formatDateEs,
   getLocalDateString,
   getMealTypeMeta,
   shiftDateString,
-} from '@/lib/nutrition-calc';
-import { AppShell } from '@/components/AppShell';
-import { CalorieRing } from '@/components/CalorieRing';
-import { MacroBars } from '@/components/MacroBars';
-import { WaterTracker } from '@/components/WaterTracker';
-import { MealDetailDialog } from '@/components/MealDetailDialog';
+} from '@/lib/calculo-nutricion';
+import { AppShell } from '@/components/EstructuraApp';
+import { CalorieRing } from '@/components/AnilloCalorias';
+import { MacroBars } from '@/components/BarrasMacros';
+import { WaterTracker } from '@/components/ControlAgua';
+import { MealDetailDialog } from '@/components/DialogoDetalleComida';
 
 interface DashboardClientProps {
   userId: string;

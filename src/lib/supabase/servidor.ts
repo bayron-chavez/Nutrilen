@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { getSupabaseEnv } from '@/lib/env';
+import { getSupabaseEnv } from '@/lib/entorno';
 
 export async function createClient() {
   const env = getSupabaseEnv();

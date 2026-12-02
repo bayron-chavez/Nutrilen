@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { BottomNav } from '@/components/BottomNav';
+import { BottomNav } from '@/components/NavegacionInferior';
 
 interface AppShellProps {
   title: string;

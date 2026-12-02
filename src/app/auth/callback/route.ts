@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { isSupabaseConfigured } from '@/lib/env';
+import { createClient } from '@/lib/supabase/servidor';
+import { isSupabaseConfigured } from '@/lib/entorno';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);

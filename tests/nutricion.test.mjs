@@ -8,7 +8,7 @@ import {
   inferMealTypeInTimeZone,
   shiftDateString,
   sumMealItems,
-} from '../src/lib/nutrition-calc.ts';
+} from '../src/lib/calculo-nutricion.ts';
 
 test('calculateDailyTargets calcula Mifflin-St Jeor y macros coherentes', () => {
   const cutTargets = calculateDailyTargets({

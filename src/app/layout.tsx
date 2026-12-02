@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import './globals.css';
-import { ThemeSync } from '@/components/ThemeSync';
-import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import './estilos-globales.css';
+import { ThemeSync } from '@/components/SincronizadorTema';
+import { ServiceWorkerRegister } from '@/components/RegistroServiceWorker';
 
 const inter = Inter({
   subsets: ['latin'],

@@ -5,7 +5,7 @@ import type {
   MealType,
   Profile,
   Sex,
-} from '@/types/nutrition';
+} from '@/types/nutricion';
 
 export const MEAL_TYPE_OPTIONS: Array<{
   value: MealType;

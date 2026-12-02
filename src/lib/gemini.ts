@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
-import type { AnalyzedMealResult } from '@/types/nutrition';
-import { sumMealItems } from '@/lib/nutrition-calc';
+import type { AnalyzedMealResult } from '@/types/nutricion';
+import { sumMealItems } from '@/lib/calculo-nutricion';
 
 const analyzedItemSchema = z.object({
   name: z.string().min(1).max(160),

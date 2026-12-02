@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { createClient } from '@/lib/supabase/servidor';
 
 const addWaterSchema = z.object({
   loggedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
-import { deleteMealSafely, signMealPhotoUrls } from '@/lib/meals-client';
-import type { Meal, WaterLog } from '@/types/nutrition';
-import { formatDateEs, getLocalDateString, getMealTypeMeta } from '@/lib/nutrition-calc';
-import { AppShell } from '@/components/AppShell';
-import { MealDetailDialog } from '@/components/MealDetailDialog';
+import { createClient } from '@/lib/supabase/cliente';
+import { deleteMealSafely, signMealPhotoUrls } from '@/lib/comidas-cliente';
+import type { Meal, WaterLog } from '@/types/nutricion';
+import { formatDateEs, getLocalDateString, getMealTypeMeta } from '@/lib/calculo-nutricion';
+import { AppShell } from '@/components/EstructuraApp';
+import { MealDetailDialog } from '@/components/DialogoDetalleComida';
 
 interface HistoryClientProps {
   userId: string;

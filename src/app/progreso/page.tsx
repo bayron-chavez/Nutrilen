@@ -1,12 +1,12 @@
-import { isSupabaseConfigured } from '@/lib/env';
-import { getDateStringInTimeZone, shiftDateString } from '@/lib/nutrition-calc';
+import { isSupabaseConfigured } from '@/lib/entorno';
+import { getDateStringInTimeZone, shiftDateString } from '@/lib/calculo-nutricion';
 import {
   getAuthenticatedSessionOrRedirect,
   getRequestTimeZone,
-} from '@/lib/server-auth';
-import type { WeightLog } from '@/types/nutrition';
-import { ProgressClient } from '@/components/ProgressClient';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+} from '@/lib/autenticacion-servidor';
+import type { WeightLog } from '@/types/nutricion';
+import { ProgressClient } from '@/components/ProgresoCliente';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 export default async function ProgressPage() {
   if (!isSupabaseConfigured()) {

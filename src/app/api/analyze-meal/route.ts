@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
-import { isSupabaseConfigured } from '@/lib/env';
+import { createClient } from '@/lib/supabase/servidor';
+import { isSupabaseConfigured } from '@/lib/entorno';
 import { analyzeMealImageWithGemini } from '@/lib/gemini';
 
 export const maxDuration = 30;

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
-import { attachAccessibleValidation } from '@/lib/a11y/form-validation';
+import { createClient } from '@/lib/supabase/cliente';
+import { attachAccessibleValidation } from '@/lib/a11y/validacion-formulario';
 
 interface AuthFormProps {
   mode: 'login' | 'register';

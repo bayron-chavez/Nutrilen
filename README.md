@@ -12,7 +12,7 @@ Aplicación web instalable (**PWA**) diseñada para teléfonos móviles (Android
 - **PWA instalable y tema adaptable**: Funciona desde la pantalla de inicio del teléfono con pantalla de respaldo *offline* y soporte para tema automático/oscuro/claro.
 - **Seguridad y resiliencia para producción**: RLS estricto en todas las tablas, guardado transaccional mediante RPC (`create_meal_with_items`), control de cuotas por minuto y por día (`consume_ai_analysis_quota`), validación de *magic bytes* de imagen y cabeceras HTTP de seguridad (CSP, `nosniff`, `DENY`).
 
-## Estructura de Base de Datos (`supabase/schema.sql`)
+## Estructura de Base de Datos (`supabase/esquema.sql`)
 
 El esquema SQL crea y protege con RLS las siguientes tablas y recursos en español:
 
@@ -36,7 +36,7 @@ npm install
 ### 2. Configurar Supabase
 
 1. Crea un proyecto en [Supabase](https://supabase.com/).
-2. Abre **SQL Editor** y ejecuta completo el archivo [`supabase/schema.sql`](./supabase/schema.sql) (es idempotente; puedes volver a ejecutarlo para aplicar nuevas funciones y políticas).
+2. Abre **SQL Editor** y ejecuta completo el archivo [`supabase/esquema.sql`](./supabase/esquema.sql) (es idempotente; puedes volver a ejecutarlo para aplicar nuevas funciones y políticas).
 3. En **Authentication → Providers → Email**, verifica que Email/Contraseña esté habilitado.
 4. En **Authentication → URL Configuration**:
    - Configura **Site URL** con tu dominio de producción (ej. `https://tu-app.vercel.app`).
@@ -68,5 +68,5 @@ npm run build
 
 1. Inicializa un repositorio Git, sube el código a GitHub/GitLab/Bitbucket e impórtalo en **Vercel**.
 2. Configura las 4 variables de entorno en **Vercel → Project Settings → Environment Variables**.
-3. Ejecuta [`supabase/schema.sql`](./supabase/schema.sql) en tu instancia de Supabase de producción antes de abrir el registro de usuarios.
+3. Ejecuta [`supabase/esquema.sql`](./supabase/esquema.sql) en tu instancia de Supabase de producción antes de abrir el registro de usuarios.
 4. Despliega y abre la URL desde Chrome (Android) o Safari (iOS) seleccionando **Instalar aplicación / Añadir a pantalla de inicio**.

@@ -1,6 +1,6 @@
-import { isSupabaseConfigured } from '@/lib/env';
-import { AuthForm } from '@/components/AuthForm';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+import { isSupabaseConfigured } from '@/lib/entorno';
+import { AuthForm } from '@/components/FormularioAutenticacion';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 export default function RegisterPage() {
   if (!isSupabaseConfigured()) {

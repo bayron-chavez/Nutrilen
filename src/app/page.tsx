@@ -1,14 +1,14 @@
-import { isSupabaseConfigured } from '@/lib/env';
-import { signMealPhotoUrls } from '@/lib/meals-client';
-import { getDateStringInTimeZone } from '@/lib/nutrition-calc';
+import { isSupabaseConfigured } from '@/lib/entorno';
+import { signMealPhotoUrls } from '@/lib/comidas-cliente';
+import { getDateStringInTimeZone } from '@/lib/calculo-nutricion';
 import {
   fetchUserProfileWithFallback,
   getAuthenticatedSessionOrRedirect,
   getRequestTimeZone,
-} from '@/lib/server-auth';
-import type { Meal, WaterLog } from '@/types/nutrition';
-import { DashboardClient } from '@/components/DashboardClient';
-import { SetupRequiredBanner } from '@/components/SetupRequiredBanner';
+} from '@/lib/autenticacion-servidor';
+import type { Meal, WaterLog } from '@/types/nutricion';
+import { DashboardClient } from '@/components/PanelPrincipalCliente';
+import { SetupRequiredBanner } from '@/components/AvisoConfiguracionRequerida';
 
 interface HomePageProps {
   searchParams: Promise<{ date?: string }>;

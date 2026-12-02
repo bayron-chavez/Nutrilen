@@ -16,7 +16,7 @@ export function SetupRequiredBanner() {
             Copia <code>.env.local.example</code> a <code>.env.local</code>.
           </li>
           <li className="mb-2">
-            Ejecuta el script <code>supabase/schema.sql</code> en el SQL Editor de Supabase.
+            Ejecuta el script <code>supabase/esquema.sql</code> en el SQL Editor de Supabase.
           </li>
           <li>
             Agrega <code>NEXT_PUBLIC_SUPABASE_URL</code>,{' '}

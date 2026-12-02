@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/client';
-import { sumMealItems } from '@/lib/nutrition-calc';
-import type { AnalyzedFoodItem, Meal, MealType } from '@/types/nutrition';
+import { createClient } from '@/lib/supabase/cliente';
+import { sumMealItems } from '@/lib/calculo-nutricion';
+import type { AnalyzedFoodItem, Meal, MealType } from '@/types/nutricion';
 
 const BUCKET_NAME = 'meal-photos';
 const SIGNED_URL_TTL_SECONDS = 3600;

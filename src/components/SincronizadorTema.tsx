@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import type { ThemePreference } from '@/types/nutrition';
+import type { ThemePreference } from '@/types/nutricion';
 
 const STORAGE_KEY = 'color-scheme';
 export const TIMEZONE_COOKIE_NAME = 'nl_tz';

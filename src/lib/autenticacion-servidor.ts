@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import { buildDefaultProfile } from '@/lib/nutrition-calc';
-import type { Profile } from '@/types/nutrition';
+import { createClient } from '@/lib/supabase/servidor';
+import { buildDefaultProfile } from '@/lib/calculo-nutricion';
+import type { Profile } from '@/types/nutricion';
 
 export async function getRequestTimeZone(): Promise<string | null> {
   const cookieStore = await cookies();

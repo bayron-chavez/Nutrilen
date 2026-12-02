@@ -2,24 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { createClient } from '@/lib/supabase/cliente';
 import {
   ACTIVITY_MULTIPLIERS,
   GOAL_LABELS,
   calculateDailyTargets,
-} from '@/lib/nutrition-calc';
+} from '@/lib/calculo-nutricion';
 import type {
   ActivityLevel,
   FitnessGoal,
   Profile,
   Sex,
   ThemePreference,
-} from '@/types/nutrition';
-import { AppShell } from '@/components/AppShell';
+} from '@/types/nutricion';
+import { AppShell } from '@/components/EstructuraApp';
 import {
   applyThemePreference,
   readStoredThemePreference,
-} from '@/components/ThemeSync';
+} from '@/components/SincronizadorTema';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
