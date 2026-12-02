@@ -12,14 +12,36 @@ const MAX_CONTENT_LENGTH = 3 * 1024 * 1024; // 3 MB de cuerpo JSON total
 const DAILY_ANALYSIS_LIMIT = 30;
 const MINUTE_ANALYSIS_LIMIT = 6;
 
-const requestSchema = z.object({
-  imageBase64: z
-    .string()
-    .min(100, 'La imagen es demasiado pequeña o inválida.')
-    .max(MAX_BASE64_LENGTH, 'La imagen supera el tamaño máximo permitido (2 MB).'),
-  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-  userContext: z.string().max(500).optional(),
-});
+const requestSchema = z
+  .object({
+    imageBase64: z
+      .string()
+      .min(100, 'La imagen es demasiado pequeña o inválida.')
+      .max(MAX_BASE64_LENGTH, 'La imagen supera el tamaño máximo permitido (2 MB).')
+      .optional(),
+    mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']).optional(),
+    userContext: z.string().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hasImage = Boolean(data.imageBase64);
+    const hasMime = Boolean(data.mimeType);
+    const hasText = Boolean(data.userContext && data.userContext.trim().length >= 3);
+
+    if (hasImage !== hasMime) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Falta el tipo o el contenido de la imagen enviada.',
+      });
+    }
+
+    if (!hasImage && !hasText) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Sube una foto del plato o describe tu comida por texto (mínimo 3 caracteres).',
+      });
+    }
+  });
 
 // Rate limiter en memoria por instancia como primera línea de defensa (usuario + IP)
 const memoryWindowMap = new Map<string, number[]>();
@@ -78,6 +100,7 @@ function matchesImageMagicBytes(
 }
 
 export async function POST(request: Request) {
+  let hasImageRequest = false;
   try {
     if (!isSupabaseConfigured()) {
       return NextResponse.json(
@@ -145,37 +168,45 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanBase64 = parsed.data.imageBase64
-      .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '')
-      .replace(/\s+/g, '');
+    let cleanBase64: string | undefined;
+    let imageMimeType: 'image/jpeg' | 'image/png' | 'image/webp' | undefined;
 
-    if (
-      cleanBase64.length === 0 ||
-      cleanBase64.length > MAX_BASE64_LENGTH ||
-      !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanBase64)
-    ) {
-      return NextResponse.json(
-        { error: 'El formato de la imagen codificada no es válido o supera los 2 MB.' },
-        { status: 400 }
-      );
-    }
+    if (parsed.data.imageBase64 && parsed.data.mimeType) {
+      hasImageRequest = true;
+      cleanBase64 = parsed.data.imageBase64
+        .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '')
+        .replace(/\s+/g, '');
 
-    const decodedBuffer = Buffer.from(cleanBase64, 'base64');
-    if (decodedBuffer.byteLength > MAX_BINARY_BYTES) {
-      return NextResponse.json(
-        { error: 'La imagen supera el límite permitido de 2 MB.' },
-        { status: 413 }
-      );
-    }
+      if (
+        cleanBase64.length === 0 ||
+        cleanBase64.length > MAX_BASE64_LENGTH ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanBase64)
+      ) {
+        return NextResponse.json(
+          { error: 'El formato de la imagen codificada no es válido o supera los 2 MB.' },
+          { status: 400 }
+        );
+      }
 
-    if (!matchesImageMagicBytes(decodedBuffer, parsed.data.mimeType)) {
-      return NextResponse.json(
-        {
-          error:
-            'El contenido del archivo no corresponde a una imagen JPEG, PNG o WebP válida.',
-        },
-        { status: 400 }
-      );
+      const decodedBuffer = Buffer.from(cleanBase64, 'base64');
+      if (decodedBuffer.byteLength > MAX_BINARY_BYTES) {
+        return NextResponse.json(
+          { error: 'La imagen supera el límite permitido de 2 MB.' },
+          { status: 413 }
+        );
+      }
+
+      if (!matchesImageMagicBytes(decodedBuffer, parsed.data.mimeType)) {
+        return NextResponse.json(
+          {
+            error:
+              'El contenido del archivo no corresponde a una imagen JPEG, PNG o WebP válida.',
+          },
+          { status: 400 }
+        );
+      }
+
+      imageMimeType = parsed.data.mimeType;
     }
 
     // Control de cuota distribuida en Postgres (con fallback si aún no se ejecutó la migración RPC)
@@ -193,7 +224,7 @@ export async function POST(request: Request) {
         const message =
           quota.reason === 'DAILY_LIMIT'
             ? `Alcanzaste el límite de ${DAILY_ANALYSIS_LIMIT} análisis con IA en 24 horas.`
-            : 'Has enviado demasiadas fotos en el último minuto. Espera unos segundos.';
+            : 'Has enviado demasiados análisis en el último minuto. Espera unos segundos.';
         return NextResponse.json({ error: message }, { status: 429 });
       }
     } else if (quotaError && quotaError.code !== 'PGRST202') {
@@ -219,7 +250,7 @@ export async function POST(request: Request) {
 
     const result = await analyzeMealImageWithGemini({
       imageBase64: cleanBase64,
-      mimeType: parsed.data.mimeType,
+      mimeType: imageMimeType,
       userContext: parsed.data.userContext,
       signal: request.signal,
     });
@@ -240,8 +271,9 @@ export async function POST(request: Request) {
       if (error.message === 'NO_FOOD_DETECTED') {
         return NextResponse.json(
           {
-            error:
-              'No se detectaron alimentos claros en la foto. Toma una imagen más nítida del plato e intenta de nuevo.',
+            error: hasImageRequest
+              ? 'No se detectaron alimentos claros en la foto. Toma una imagen más nítida del plato e intenta de nuevo.'
+              : 'No se detectaron alimentos claros en tu descripción. Escribe qué comiste (ej: "2 huevos revueltos con pan tostado") e intenta de nuevo.',
           },
           { status: 422 }
         );
@@ -266,7 +298,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          'No se pudo analizar la foto con IA en este momento. Intenta nuevamente.',
+          'No se pudo analizar la comida con IA en este momento. Intenta nuevamente.',
       },
       { status: 500 }
     );

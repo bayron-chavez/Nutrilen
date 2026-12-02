@@ -39,7 +39,7 @@ export async function signMealPhotoUrls(
 
 export async function saveMealWithPhoto(params: {
   userId: string;
-  compressedFile: File;
+  compressedFile?: File | null;
   loggedDate: string;
   mealType: MealType;
   title: string;
@@ -49,23 +49,27 @@ export async function saveMealWithPhoto(params: {
   items: AnalyzedFoodItem[];
 }): Promise<number> {
   const supabase = createClient();
-  const uniqueId =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const imagePath = `${params.userId}/${uniqueId}.jpg`;
+  let imagePath: string | null = null;
 
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET_NAME)
-    .upload(imagePath, params.compressedFile, {
-      contentType: 'image/jpeg',
-      upsert: false,
-    });
+  if (params.compressedFile) {
+    const uniqueId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    imagePath = `${params.userId}/${uniqueId}.jpg`;
 
-  if (uploadError) {
-    throw new Error(
-      `No se pudo subir la foto (${uploadError.message}). Verifica que el bucket meal-photos exista.`
-    );
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(imagePath, params.compressedFile, {
+        contentType: 'image/jpeg',
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw new Error(
+        `No se pudo subir la foto (${uploadError.message}). Verifica que el bucket meal-photos exista.`
+      );
+    }
   }
 
   const normalizedItems = params.items.map((item) => ({
@@ -142,10 +146,12 @@ export async function saveMealWithPhoto(params: {
     return Number(mealRow.id);
   } catch (dbErr) {
     // Limpieza compensatoria: eliminar la foto recién subida para no dejar archivos huérfanos
-    await supabase.storage
-      .from(BUCKET_NAME)
-      .remove([imagePath])
-      .catch(() => undefined);
+    if (imagePath) {
+      await supabase.storage
+        .from(BUCKET_NAME)
+        .remove([imagePath])
+        .catch(() => undefined);
+    }
     throw dbErr;
   }
 }

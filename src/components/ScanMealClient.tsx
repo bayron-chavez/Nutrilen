@@ -68,6 +68,7 @@ export function ScanMealClient({
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  const [inputMode, setInputMode] = useState<'photo' | 'text'>('photo');
   const [compressed, setCompressed] = useState<CompressedImageResult | null>(null);
   const [mealType, setMealType] = useState<MealType>(initialMealType);
   const [loggedDate, setLoggedDate] = useState(initialDate);
@@ -99,11 +100,32 @@ export function ScanMealClient({
 
   const totals = useMemo(() => sumMealItems(items), [items]);
 
-  const currentAnalysisSig = compressed
-    ? `${compressed.base64.slice(0, 64)}:${compressed.compressedSizeKB}:${userContext.trim()}`
-    : null;
+  const trimmedContext = userContext.trim();
+  const usePhotoForAnalysis = inputMode === 'photo' && compressed !== null;
+  const canAnalyze = usePhotoForAnalysis || trimmedContext.length >= 3;
+
+  const currentAnalysisSig = usePhotoForAnalysis
+    ? `photo:${compressed.base64.slice(0, 64)}:${compressed.compressedSizeKB}:${trimmedContext}`
+    : trimmedContext.length >= 3
+      ? `text:${trimmedContext}`
+      : null;
   const alreadyAnalyzedSameInput =
     hasAnalyzed && currentAnalysisSig !== null && currentAnalysisSig === lastAnalyzedSig;
+
+  const handleModeChange = (mode: 'photo' | 'text') => {
+    if (mode === inputMode) return;
+    setInputMode(mode);
+    setErrorMsg(null);
+  };
+
+  const handleClearPhoto = () => {
+    abortControllerRef.current?.abort();
+    setAnalyzing(false);
+    setCompressed(null);
+    setLastAnalyzedSig(null);
+    setErrorMsg(null);
+    setStatusMsg('');
+  };
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -131,9 +153,9 @@ export function ScanMealClient({
   };
 
   const handleAnalyze = async () => {
-    if (!compressed || analyzing) return;
+    if (!canAnalyze || analyzing) return;
     if (alreadyAnalyzedSameInput) {
-      setStatusMsg('Esta foto y nota ya fueron analizadas. Puedes editar el desglose abajo.');
+      setStatusMsg('Esta entrada ya fue analizada. Puedes editar el desglose abajo.');
       return;
     }
 
@@ -143,19 +165,29 @@ export function ScanMealClient({
 
     setAnalyzing(true);
     setErrorMsg(null);
-    setStatusMsg('Analizando comida con Gemini IA...');
+    setStatusMsg(
+      usePhotoForAnalysis
+        ? 'Analizando foto con Gemini IA...'
+        : 'Analizando descripción con Gemini IA...'
+    );
 
     const requestSig = currentAnalysisSig;
 
     try {
+      const requestBody = usePhotoForAnalysis
+        ? {
+            imageBase64: compressed.base64,
+            mimeType: compressed.mimeType,
+            userContext: trimmedContext || undefined,
+          }
+        : {
+            userContext: trimmedContext,
+          };
+
       const response = await fetch('/api/analyze-meal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64: compressed.base64,
-          mimeType: compressed.mimeType,
-          userContext: userContext.trim() || undefined,
-        }),
+        body: JSON.stringify(requestBody),
         signal: controller.signal,
       });
 
@@ -165,7 +197,7 @@ export function ScanMealClient({
         : { error: `Error del servidor (${response.status}). Intenta nuevamente.` };
 
       if (!response.ok) {
-        throw new Error(payload.error || 'Error al analizar la imagen.');
+        throw new Error(payload.error || 'Error al analizar la comida.');
       }
 
       const parsedItems: AnalyzedFoodItem[] = Array.isArray(payload.items) ? payload.items : [];
@@ -181,7 +213,7 @@ export function ScanMealClient({
         return;
       }
       setErrorMsg(
-        err instanceof Error ? err.message : 'No se pudo analizar la foto con IA.'
+        err instanceof Error ? err.message : 'No se pudo analizar la comida con IA.'
       );
       setStatusMsg('');
     } finally {
@@ -266,16 +298,20 @@ export function ScanMealClient({
   };
 
   const handleSaveMeal = async () => {
-    if (!compressed || items.length === 0 || saving) return;
+    if (items.length === 0 || saving) return;
 
     setSaving(true);
     setErrorMsg(null);
-    setStatusMsg('Guardando foto y registros en Supabase...');
+    setStatusMsg(
+      usePhotoForAnalysis
+        ? 'Guardando foto y registros en Supabase...'
+        : 'Guardando registro en Supabase...'
+    );
 
     try {
       await saveMealWithPhoto({
         userId,
-        compressedFile: compressed.file,
+        compressedFile: usePhotoForAnalysis ? compressed.file : null,
         loggedDate,
         mealType,
         title,
@@ -298,7 +334,7 @@ export function ScanMealClient({
   };
 
   return (
-    <AppShell title="Escanear comida" subtitle="Análisis visual + ajuste proporcional">
+    <AppShell title="Escanear comida" subtitle="Foto o texto con IA + ajuste proporcional">
       <div aria-live="polite" className="visually-hidden">
         {statusMsg}
       </div>
@@ -309,77 +345,126 @@ export function ScanMealClient({
         </div>
       ) : null}
 
-      {/* Paso 1: Captura o selección de foto */}
+      {/* Paso 1: Captura por foto o descripción por texto */}
       <section className="nl-card p-3 mb-3">
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <h2 className="nl-section-label mb-0">1. Captura del plato</h2>
-          {compressed ? (
-            <span className="nl-pill-badge nl-tabular">{compressed.compressedSizeKB} KB</span>
+        <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
+          <h2 className="nl-section-label mb-0">
+            {inputMode === 'photo' ? '1. Captura o describe tu plato' : '1. Describe tu comida'}
+          </h2>
+          {inputMode === 'photo' && compressed ? (
+            <div className="d-flex align-items-center gap-2">
+              <span className="nl-pill-badge nl-tabular">{compressed.compressedSizeKB} KB</span>
+              <button
+                type="button"
+                className="btn btn-sm nl-ghost-btn py-0 px-2"
+                onClick={handleClearPhoto}
+              >
+                Quitar foto
+              </button>
+            </div>
           ) : null}
         </div>
 
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-          className="d-none"
-          onChange={handleFileSelected}
-        />
-        <input
-          ref={galleryInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="d-none"
-          onChange={handleFileSelected}
-        />
+        <div className="nl-cat-pills mb-3" role="group" aria-label="Método de análisis">
+          <button
+            type="button"
+            className={`nl-cat-pill ${inputMode === 'photo' ? 'active' : ''}`}
+            aria-pressed={inputMode === 'photo'}
+            onClick={() => handleModeChange('photo')}
+          >
+            <i className="bi bi-camera-fill me-1" aria-hidden="true" />
+            Con foto
+          </button>
+          <button
+            type="button"
+            className={`nl-cat-pill ${inputMode === 'text' ? 'active' : ''}`}
+            aria-pressed={inputMode === 'text'}
+            onClick={() => handleModeChange('text')}
+          >
+            <i className="bi bi-chat-square-text-fill me-1" aria-hidden="true" />
+            Por texto
+          </button>
+        </div>
 
-        <div className="nl-viewfinder mb-3">
-          <span className="nl-viewfinder-corner nl-viewfinder-corner--tl" aria-hidden="true" />
-          <span className="nl-viewfinder-corner nl-viewfinder-corner--tr" aria-hidden="true" />
-          <span className="nl-viewfinder-corner nl-viewfinder-corner--bl" aria-hidden="true" />
-          <span className="nl-viewfinder-corner nl-viewfinder-corner--br" aria-hidden="true" />
-
-          {compressed ? (
-            <Image
-              src={compressed.previewUrl}
-              alt="Vista previa de tu comida"
-              width={640}
-              height={280}
-              unoptimized
-              className="w-100 d-block"
-              style={{ maxHeight: 260, height: 'auto', objectFit: 'cover' }}
+        {inputMode === 'photo' ? (
+          <>
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              className="d-none"
+              onChange={handleFileSelected}
             />
-          ) : (
-            <div className="p-4 py-5 text-center nl-muted small">
-              <i className="bi bi-camera fs-2 d-block mb-2" aria-hidden="true" />
-              Encuadra el plato desde arriba con buena luz para estimar mejor las porciones.
-            </div>
-          )}
-        </div>
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="d-none"
+              onChange={handleFileSelected}
+            />
 
-        <div className="row g-2 mb-3">
-          <div className="col-6">
-            <button
-              type="button"
-              className="btn nl-brand-btn w-100 py-2"
-              onClick={() => cameraInputRef.current?.click()}
-            >
-              <i className="bi bi-camera-fill me-2" aria-hidden="true" />
-              Cámara
-            </button>
-          </div>
-          <div className="col-6">
-            <button
-              type="button"
-              className="btn nl-ghost-btn w-100 py-2"
-              onClick={() => galleryInputRef.current?.click()}
-            >
-              <i className="bi bi-images me-2" aria-hidden="true" />
-              Galería
-            </button>
-          </div>
-        </div>
+            <div className="nl-viewfinder mb-3">
+              <span
+                className="nl-viewfinder-corner nl-viewfinder-corner--tl"
+                aria-hidden="true"
+              />
+              <span
+                className="nl-viewfinder-corner nl-viewfinder-corner--tr"
+                aria-hidden="true"
+              />
+              <span
+                className="nl-viewfinder-corner nl-viewfinder-corner--bl"
+                aria-hidden="true"
+              />
+              <span
+                className="nl-viewfinder-corner nl-viewfinder-corner--br"
+                aria-hidden="true"
+              />
+
+              {compressed ? (
+                <Image
+                  src={compressed.previewUrl}
+                  alt="Vista previa de tu comida"
+                  width={640}
+                  height={280}
+                  unoptimized
+                  className="w-100 d-block"
+                  style={{ maxHeight: 260, height: 'auto', objectFit: 'cover' }}
+                />
+              ) : (
+                <div className="p-4 py-5 text-center nl-muted small">
+                  <i className="bi bi-camera fs-2 d-block mb-2" aria-hidden="true" />
+                  Encuadra el plato desde arriba con buena luz, o escribe tu comida abajo sin
+                  subir foto.
+                </div>
+              )}
+            </div>
+
+            <div className="row g-2 mb-3">
+              <div className="col-6">
+                <button
+                  type="button"
+                  className="btn nl-brand-btn w-100 py-2"
+                  onClick={() => cameraInputRef.current?.click()}
+                >
+                  <i className="bi bi-camera-fill me-2" aria-hidden="true" />
+                  Cámara
+                </button>
+              </div>
+              <div className="col-6">
+                <button
+                  type="button"
+                  className="btn nl-ghost-btn w-100 py-2"
+                  onClick={() => galleryInputRef.current?.click()}
+                >
+                  <i className="bi bi-images me-2" aria-hidden="true" />
+                  Galería
+                </button>
+              </div>
+            </div>
+          </>
+        ) : null}
 
         <div className="mb-3">
           <span className="nl-section-label d-block mb-2">Categoría</span>
@@ -419,23 +504,35 @@ export function ScanMealClient({
 
         <div className="mb-3">
           <label htmlFor="user-context" className="nl-section-label d-block mb-1">
-            Nota opcional (aceites, salsas o gramos exactos)
+            {usePhotoForAnalysis
+              ? 'Nota opcional (aceites, salsas o gramos exactos)'
+              : 'Describe tu comida (alimentos, cantidades o preparación)'}
           </label>
           <textarea
             id="user-context"
             className="form-control"
-            rows={2}
+            rows={inputMode === 'text' ? 3 : 2}
             maxLength={500}
-            placeholder="Ej: 180g de pechuga a la plancha, arroz blanco y 1 cucharada de aceite de oliva"
+            placeholder={
+              usePhotoForAnalysis
+                ? 'Ej: 180g de pechuga a la plancha, arroz blanco y 1 cucharada de aceite de oliva'
+                : 'Ej: 2 huevos revueltos, 2 rebanadas de pan tostado con mantequilla y 1 café con leche'
+            }
             value={userContext}
             onChange={(e) => setUserContext(e.target.value)}
           />
+          {!usePhotoForAnalysis ? (
+            <div className="small nl-muted mt-1">
+              Puedes escribir porciones aproximadas o gramos exactos; la IA calculará calorías y
+              macros.
+            </div>
+          ) : null}
         </div>
 
         <button
           type="button"
           className="btn nl-brand-btn w-100 py-2"
-          disabled={!compressed || analyzing || alreadyAnalyzedSameInput}
+          disabled={!canAnalyze || analyzing || alreadyAnalyzedSameInput}
           onClick={handleAnalyze}
         >
           {analyzing ? (
@@ -446,12 +543,12 @@ export function ScanMealClient({
           ) : alreadyAnalyzedSameInput ? (
             <>
               <i className="bi bi-check2-circle me-2" aria-hidden="true" />
-              Foto ya analizada (ajusta abajo o edita la nota)
+              Ya analizado (ajusta abajo o edita la nota)
             </>
           ) : (
             <>
               <i className="bi bi-stars me-2" aria-hidden="true" />
-              Analizar plato con IA
+              {usePhotoForAnalysis ? 'Analizar plato con IA' : 'Analizar texto con IA'}
             </>
           )}
         </button>
