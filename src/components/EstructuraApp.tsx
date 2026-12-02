@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BottomNav } from '@/components/NavegacionInferior';
+import { LogoMarca } from '@/components/LogoMarca';
 
 interface AppShellProps {
   title: string;
@@ -19,7 +20,7 @@ export function AppShell({ title, subtitle, headerRight, children }: AppShellPro
         >
           <div className="d-flex align-items-center gap-2 min-w-0">
             <Link href="/" className="nl-monogram text-decoration-none" aria-label="Ir a inicio">
-              NL
+              <LogoMarca size={32} />
             </Link>
             <div className="min-w-0">
               <div className="nl-section-label lh-1" style={{ fontSize: '0.6875rem' }}>

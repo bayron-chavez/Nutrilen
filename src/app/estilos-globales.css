@@ -335,15 +335,17 @@ video {
   inline-size: 2rem;
   block-size: 2rem;
   border-radius: 0.55rem;
-  background-color: var(--nl-brand);
-  color: var(--nl-brand-contrast);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.8rem;
-  letter-spacing: -0.04em;
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.nl-logo-img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .nl-brand-btn {
@@ -1014,15 +1016,9 @@ dialog.nl-dialog::backdrop {
   inline-size: 2.2rem;
   block-size: 2.2rem;
   border-radius: 0.8rem;
-  background-color: var(--nl-brand);
-  border: 1px solid var(--nl-brand);
-  color: var(--nl-brand-contrast);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.92rem;
-  letter-spacing: -0.04em;
   display: grid;
   place-items: center;
+  overflow: hidden;
   box-shadow: 0 6px 20px color-mix(in oklab, var(--nl-brand) 38%, transparent);
   animation: nl-logo-pulse 1.8s ease-in-out infinite;
 }

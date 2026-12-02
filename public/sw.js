@@ -1,6 +1,7 @@
-const CACHE_NAME = 'nutrilens-static-v2';
+const CACHE_NAME = 'nutrilens-static-v3';
 const STATIC_ASSETS = [
   '/manifest.webmanifest',
+  '/icons/logo.png',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -41,14 +42,11 @@ const OFFLINE_HTML = `<!doctype html>
       box-sizing: border-box;
     }
     .badge {
-      display: inline-grid;
-      place-items: center;
+      display: inline-block;
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: #ff6b3d;
-      color: #0f100e;
-      font-weight: 800;
+      object-fit: cover;
       margin-bottom: 0.75rem;
     }
     h1 { font-size: 1.15rem; margin: 0 0 0.5rem; }
@@ -67,7 +65,7 @@ const OFFLINE_HTML = `<!doctype html>
 </head>
 <body>
   <main class="card">
-    <div class="badge" aria-hidden="true">NL</div>
+    <img class="badge" src="/icons/logo.png" alt="" aria-hidden="true" />
     <h1>Estás sin conexión a internet</h1>
     <p>NutriLens necesita conexión para sincronizar tu diario nutricional y analizar fotos.</p>
     <button type="button" onclick="window.location.reload()">Reintentar conexión</button>

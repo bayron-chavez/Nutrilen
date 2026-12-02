@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/cliente';
 import { attachAccessibleValidation } from '@/lib/a11y/validacion-formulario';
+import { LogoMarca } from '@/components/LogoMarca';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -103,10 +104,10 @@ export function AuthForm({ mode }: AuthFormProps) {
         <div className="text-center mb-4">
           <div
             className="nl-monogram mx-auto mb-3"
-            style={{ inlineSize: 48, blockSize: 48, fontSize: '1.05rem', borderRadius: '0.85rem' }}
+            style={{ inlineSize: 48, blockSize: 48, borderRadius: '0.85rem' }}
             aria-hidden="true"
           >
-            NL
+            <LogoMarca size={48} />
           </div>
           <h1 className="h4 fw-bold mb-1">
             {isRegister ? 'Crea tu cuenta en NutriLens' : 'Inicia sesión en NutriLens'}

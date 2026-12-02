@@ -1,3 +1,5 @@
+import { LogoMarca } from '@/components/LogoMarca';
+
 export default function LoadingPage() {
   return (
     <main
@@ -66,7 +68,9 @@ export default function LoadingPage() {
             />
           </svg>
 
-          <div className="nl-loading-core">NL</div>
+          <div className="nl-loading-core">
+            <LogoMarca size={36} />
+          </div>
         </div>
 
         <p className="nl-loading-label">

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { LogoMarca } from '@/components/LogoMarca';
 
 export default function GlobalErrorPage({
   error,
@@ -18,7 +19,7 @@ export default function GlobalErrorPage({
     <main className="nl-auth-shell">
       <div className="nl-card p-4 mx-auto w-100 text-center" style={{ maxInlineSize: 440 }}>
         <div className="nl-monogram mx-auto mb-3" aria-hidden="true">
-          NL
+          <LogoMarca size={32} />
         </div>
         <h1 className="h5 fw-bold mb-2">Ocurrió un problema inesperado</h1>
         <p className="nl-muted small mb-4">
