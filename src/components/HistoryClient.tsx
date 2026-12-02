@@ -392,7 +392,9 @@ export function HistoryClient({
                     </div>
                     <div className="fw-bold text-truncate">{meal.title}</div>
                   </div>
-                  <div className="fw-bold nl-tabular text-nowrap">{meal.total_calories} kcal</div>
+                  <div className="fw-bold nl-tabular text-nowrap flex-shrink-0">
+                    {meal.total_calories} kcal
+                  </div>
                 </button>
               );
             })}

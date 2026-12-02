@@ -436,7 +436,7 @@ export function DashboardClient({
                     </div>
                   </div>
 
-                  <div className="text-end flex-shrink-0 nl-tabular">
+                  <div className="text-end flex-shrink-0 nl-tabular text-nowrap">
                     <div className="fw-bold">{meal.total_calories} kcal</div>
                   </div>
                 </button>
