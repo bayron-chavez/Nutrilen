@@ -111,7 +111,7 @@ export async function analyzeMealImageWithGemini(params: {
   }
 
   const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
   const systemInstruction = hasImage
     ? 'Eres un nutricionista deportivo experto en análisis visual de alimentos. Analiza la foto de la comida y desglosa cada alimento visible o indicado en las notas descriptivas del plato. Sé realista con las porciones en gramos y asegúrate de que las calorías sean coherentes con los macronutrientes (proteína*4 + carbohidratos*4 + grasa*9). Si la imagen no muestra ningún alimento o bebida identificable, devuelve items como arreglo vacío []. Responde siempre en español siguiendo estrictamente el esquema JSON.'
