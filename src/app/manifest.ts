@@ -2,15 +2,15 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'NutriLens — Calorías, Macros y Progreso',
+    name: 'NutriLens | Calorías, Macros y Progreso',
     short_name: 'NutriLens',
     description:
       'Mide tus calorías, macronutrientes, hidratación y peso corporal con registro visual de platos.',
     start_url: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0f100e',
-    theme_color: '#0f100e',
+    background_color: '#0a0f0d',
+    theme_color: '#0a0f0d',
     lang: 'es',
     categories: ['health', 'fitness', 'lifestyle'],
     icons: [

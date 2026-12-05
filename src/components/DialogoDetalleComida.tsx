@@ -63,7 +63,7 @@ export function MealDetailDialog({ meal, onClose, onDelete }: MealDetailDialogPr
           <>
             <button
               type="button"
-              className="btn nl-ghost-btn"
+              className="nl-btn nl-btn--ghost"
               disabled={deleting}
               onClick={() => {
                 setConfirmOpen(false);
@@ -74,7 +74,7 @@ export function MealDetailDialog({ meal, onClose, onDelete }: MealDetailDialogPr
             </button>
             <button
               type="button"
-              className="btn btn-danger"
+              className="nl-btn nl-btn--danger"
               disabled={deleting}
               onClick={handleConfirmDelete}
             >
@@ -85,16 +85,16 @@ export function MealDetailDialog({ meal, onClose, onDelete }: MealDetailDialogPr
           <>
             <button
               type="button"
-              className="btn nl-ghost-btn text-danger"
+              className="nl-btn nl-btn--danger-outline"
               onClick={() => {
                 setDeleteError(null);
                 setConfirmOpen(true);
               }}
             >
-              <i className="bi bi-trash3 me-1" aria-hidden="true" />
-              Eliminar comida
+              <i className="bi bi-trash3" aria-hidden="true" />
+              Eliminar
             </button>
-            <button type="button" className="btn nl-brand-btn" onClick={handleCloseAll}>
+            <button type="button" className="nl-btn nl-btn--primary" onClick={handleCloseAll}>
               Cerrar
             </button>
           </>
@@ -102,103 +102,92 @@ export function MealDetailDialog({ meal, onClose, onDelete }: MealDetailDialogPr
       }
     >
       {deleteError ? (
-        <div className="alert alert-danger py-2 small mb-3" role="alert">
-          {deleteError}
+        <div className="nl-alert nl-alert--danger" style={{ marginBlockEnd: '1rem' }} role="alert">
+          <span>{deleteError}</span>
         </div>
       ) : null}
 
       {confirmOpen ? (
-        <p className="mb-0">
+        <p>
           Se eliminará <strong>{meal.title}</strong> y todo su desglose de alimentos de tu
           historial. Esta acción no se puede deshacer.
         </p>
       ) : (
-        <>
-          <div className="d-flex flex-wrap gap-2 mb-3">
-            <span className="nl-pill-badge">
-              <i className={`bi ${meta.icon}`} aria-hidden="true" />
-              {meta.label}
+        <div className="nl-stack nl-stack--sm">
+          <div className="nl-row nl-row--between nl-row--wrap nl-text-sm">
+            <span className="nl-muted">
+              <i className={`bi ${meta.icon}`} aria-hidden="true" /> {meta.label}
+              {meal.ai_confidence ? ` · Confianza IA: ${meal.ai_confidence}` : ''}
             </span>
-            <span className="nl-accent-badge nl-tabular">
+            <span className="nl-brand-text nl-fw-bold nl-tabular">
               {Math.round(meal.total_calories)} kcal
             </span>
-            {meal.ai_confidence ? (
-              <span className="nl-pill-badge">Confianza IA: {meal.ai_confidence}</span>
-            ) : null}
           </div>
 
           {meal.signed_image_url ? (
-            <div className="mb-3 rounded-3 overflow-hidden border">
+            <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--nl-border)' }}>
               <Image
                 src={meal.signed_image_url}
                 alt={`Foto de ${meal.title}`}
                 width={560}
                 height={240}
                 unoptimized
-                className="w-100"
-                style={{ maxHeight: 240, height: 'auto', objectFit: 'cover' }}
+                style={{ inlineSize: '100%', maxBlockSize: 240, objectFit: 'cover' }}
               />
             </div>
           ) : null}
 
-          <div className="row g-2 mb-3 text-center nl-tabular">
-            <div className="col-4">
-              <div className="nl-surface-elevated p-2">
-                <div className="nl-section-label" style={{ color: 'var(--nl-protein)' }}>
-                  Proteína
-                </div>
-                <div className="fw-bold">{meal.total_protein_g} g</div>
+          <div className="nl-grid-3 nl-text-center nl-tabular">
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-protein)' }}>
+                Proteína
               </div>
+              <div className="nl-fw-bold">{meal.total_protein_g} g</div>
             </div>
-            <div className="col-4">
-              <div className="nl-surface-elevated p-2">
-                <div className="nl-section-label" style={{ color: 'var(--nl-carbs)' }}>
-                  Carbos
-                </div>
-                <div className="fw-bold">{meal.total_carbs_g} g</div>
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-carbs)' }}>
+                Carbos
               </div>
+              <div className="nl-fw-bold">{meal.total_carbs_g} g</div>
             </div>
-            <div className="col-4">
-              <div className="nl-surface-elevated p-2">
-                <div className="nl-section-label" style={{ color: 'var(--nl-fat)' }}>
-                  Grasas
-                </div>
-                <div className="fw-bold">{meal.total_fat_g} g</div>
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-fat)' }}>
+                Grasas
               </div>
+              <div className="nl-fw-bold">{meal.total_fat_g} g</div>
             </div>
           </div>
 
           {meal.user_notes ? (
-            <p className="small mb-2">
+            <p className="nl-text-sm">
               <strong>Tu nota:</strong> {meal.user_notes}
             </p>
           ) : null}
 
           {meal.ai_notes ? (
-            <p className="small nl-muted mb-3">
+            <p className="nl-text-sm nl-muted">
               <strong>Análisis IA:</strong> {meal.ai_notes}
             </p>
           ) : null}
 
-          <h3 className="nl-section-label mb-2">Alimentos detectados</h3>
-          <ul className="list-group">
-            {(meal.alimentos_comida ?? []).map((item, idx) => (
-              <li
-                key={item.id ?? `${item.name}-${idx}`}
-                className="list-group-item d-flex justify-content-between align-items-start gap-2"
-              >
-                <div>
-                  <div className="fw-semibold">{item.name}</div>
-                  <div className="small nl-muted nl-tabular">
-                    {item.portion_label} ({item.grams} g) · P {item.protein_g}g · C {item.carbs_g}g
-                    · G {item.fat_g}g
+          <div>
+            <h3 style={{ marginBlockEnd: '0.6rem' }}>Alimentos detectados</h3>
+            <ul className="nl-list">
+              {(meal.alimentos_comida ?? []).map((item, idx) => (
+                <li key={item.id ?? `${item.name}-${idx}`} className="nl-list-item">
+                  <div className="nl-min-w-0">
+                    <div className="nl-fw-semibold">{item.name}</div>
+                    <div className="nl-text-sm nl-muted nl-tabular">
+                      {item.portion_label} ({item.grams} g) · P {item.protein_g}g · C{' '}
+                      {item.carbs_g}g · G {item.fat_g}g
+                    </div>
                   </div>
-                </div>
-                <span className="fw-bold text-nowrap nl-tabular">{item.calories} kcal</span>
-              </li>
-            ))}
-          </ul>
-        </>
+                  <span className="nl-fw-bold nl-nowrap nl-tabular">{item.calories} kcal</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
     </NativeDialog>
   );

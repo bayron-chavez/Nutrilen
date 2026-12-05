@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './estilos-globales.css';
 import { ThemeSync } from '@/components/SincronizadorTema';
@@ -19,7 +18,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'NutriLens — Calorías, Macros y Progreso',
+  title: 'NutriLens | Calorías, Macros y Progreso',
   description:
     'Aplicación web instalable (PWA) para medir calorías, macronutrientes, hidratación y peso corporal a partir de tus platos.',
   applicationName: 'NutriLens',
@@ -45,8 +44,8 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0f100e' },
-    { media: '(prefers-color-scheme: light)', color: '#f6f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0f0d' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f5f4' },
   ],
 };
 
@@ -60,7 +59,7 @@ try {
   var resolved = (saved === 'light' || saved === 'dark')
     ? saved
     : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.bsTheme = resolved;
+  document.documentElement.dataset.theme = resolved;
 } catch (e) {}
 `;
 

@@ -20,6 +20,7 @@ import {
   applyThemePreference,
   readStoredThemePreference,
 } from '@/components/SincronizadorTema';
+import { ToastAviso } from '@/components/ToastAviso';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -199,310 +200,320 @@ export function ProfileClient({ userEmail, initialProfile, loadError = null }: P
   };
 
   return (
-    <AppShell title="Perfil y Metas" subtitle={userEmail}>
+    <AppShell title="Perfil y metas" subtitle={userEmail}>
       {loadError ? (
-        <div className="alert alert-warning py-2 small" role="alert">
-          {loadError}
-        </div>
-      ) : null}
-      {savedMsg ? (
-        <div className="alert alert-success py-2 small" role="status">
-          {savedMsg}
+        <div className="nl-alert nl-alert--warning" style={{ marginBlockEnd: '1.25rem' }} role="alert">
+          <span>{loadError}</span>
         </div>
       ) : null}
       {errorMsg ? (
-        <div className="alert alert-danger py-2 small" role="alert">
-          {errorMsg}
+        <div className="nl-alert nl-alert--danger" style={{ marginBlockEnd: '1.25rem' }} role="alert">
+          <span>{errorMsg}</span>
         </div>
       ) : null}
 
-      <form onSubmit={handleSave}>
-        {/* Calculadora automática */}
-        <section className="nl-card p-3 mb-3">
-          <h2 className="h6 fw-bold mb-3">1. Calculadora de metas (Mifflin-St Jeor)</h2>
+      <div className="nl-split">
+        <form onSubmit={handleSave} className="nl-stack">
+          {/* Calculadora automática */}
+          <section className="nl-panel nl-stack nl-stack--sm">
+            <h2>Calculadora de metas</h2>
 
-          <div className="row g-2 mb-3">
-            <div className="col-12">
-              <label htmlFor="profile-name" className="form-label small fw-semibold">
+            <div className="nl-field">
+              <label htmlFor="profile-name" className="nl-label">
                 Nombre
               </label>
               <input
                 id="profile-name"
                 type="text"
                 maxLength={120}
-                className="form-control"
+                className="nl-input"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
             </div>
 
-            <div className="col-6 col-sm-3">
-              <label htmlFor="profile-age" className="form-label small fw-semibold">
-                Edad
-              </label>
-              <input
-                id="profile-age"
-                type="number"
-                min={12}
-                max={110}
-                step={1}
-                className="form-control"
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-              />
+            <div className="nl-grid-4">
+              <div className="nl-field">
+                <label htmlFor="profile-age" className="nl-label">
+                  Edad
+                </label>
+                <input
+                  id="profile-age"
+                  type="number"
+                  min={12}
+                  max={110}
+                  step={1}
+                  className="nl-input nl-tabular"
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                />
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="profile-sex" className="nl-label">
+                  Sexo
+                </label>
+                <select
+                  id="profile-sex"
+                  className="nl-select"
+                  value={sex}
+                  onChange={(e) => setSex(e.target.value as Sex)}
+                >
+                  <option value="male">Hombre</option>
+                  <option value="female">Mujer</option>
+                </select>
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="profile-height" className="nl-label">
+                  Altura (cm)
+                </label>
+                <input
+                  id="profile-height"
+                  type="number"
+                  min={100}
+                  max={250}
+                  step="0.1"
+                  className="nl-input nl-tabular"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                />
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="profile-weight" className="nl-label">
+                  Peso (kg)
+                </label>
+                <input
+                  id="profile-weight"
+                  type="number"
+                  step="0.1"
+                  min={25}
+                  max={350}
+                  className="nl-input nl-tabular"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                />
+              </div>
             </div>
 
-            <div className="col-6 col-sm-3">
-              <label htmlFor="profile-sex" className="form-label small fw-semibold">
-                Sexo
-              </label>
-              <select
-                id="profile-sex"
-                className="form-select"
-                value={sex}
-                onChange={(e) => setSex(e.target.value as Sex)}
+            <div className="nl-grid-form nl-grid-form--2">
+              <div className="nl-field">
+                <label htmlFor="profile-activity" className="nl-label">
+                  Nivel de actividad
+                </label>
+                <select
+                  id="profile-activity"
+                  className="nl-select"
+                  value={activityLevel}
+                  onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
+                >
+                  {(Object.keys(ACTIVITY_MULTIPLIERS) as ActivityLevel[]).map((key) => (
+                    <option key={key} value={key}>
+                      {ACTIVITY_MULTIPLIERS[key].label}: {ACTIVITY_MULTIPLIERS[key].description}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="profile-goal" className="nl-label">
+                  Objetivo
+                </label>
+                <select
+                  id="profile-goal"
+                  className="nl-select"
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value as FitnessGoal)}
+                >
+                  {(Object.keys(GOAL_LABELS) as FitnessGoal[]).map((key) => (
+                    <option key={key} value={key}>
+                      {GOAL_LABELS[key].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <button type="button" className="nl-btn nl-btn--ghost nl-btn--full" onClick={handleCalculate}>
+              <i className="bi bi-calculator" aria-hidden="true" />
+              Calcular metas recomendadas
+            </button>
+
+            {calcSummary ? (
+              <p className="nl-text-sm nl-muted nl-tint-block nl-tabular">{calcSummary}</p>
+            ) : null}
+          </section>
+
+          {/* Ajuste manual de metas */}
+          <section className="nl-panel nl-stack nl-stack--sm">
+            <h2>Metas diarias</h2>
+
+            <div className="nl-grid-form nl-grid-form--3">
+              <div className="nl-field">
+                <label htmlFor="target-kcal" className="nl-label">
+                  Calorías (kcal)
+                </label>
+                <input
+                  id="target-kcal"
+                  type="number"
+                  min={800}
+                  max={8000}
+                  className="nl-input nl-tabular"
+                  value={targetCalories}
+                  onChange={(e) => setTargetCalories(e.target.value)}
+                />
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="target-prot" className="nl-label">
+                  Proteína (g)
+                </label>
+                <input
+                  id="target-prot"
+                  type="number"
+                  min={20}
+                  max={600}
+                  className="nl-input nl-tabular"
+                  value={targetProtein}
+                  onChange={(e) => setTargetProtein(e.target.value)}
+                />
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="target-carbs" className="nl-label">
+                  Carbohidratos (g)
+                </label>
+                <input
+                  id="target-carbs"
+                  type="number"
+                  min={0}
+                  max={1000}
+                  className="nl-input nl-tabular"
+                  value={targetCarbs}
+                  onChange={(e) => setTargetCarbs(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="nl-grid-form nl-grid-form--2">
+              <div className="nl-field">
+                <label htmlFor="target-fat" className="nl-label">
+                  Grasas (g)
+                </label>
+                <input
+                  id="target-fat"
+                  type="number"
+                  min={10}
+                  max={400}
+                  className="nl-input nl-tabular"
+                  value={targetFat}
+                  onChange={(e) => setTargetFat(e.target.value)}
+                />
+              </div>
+
+              <div className="nl-field">
+                <label htmlFor="target-water" className="nl-label">
+                  Agua diaria (ml)
+                </label>
+                <input
+                  id="target-water"
+                  type="number"
+                  min={500}
+                  max={10000}
+                  step={50}
+                  className="nl-input nl-tabular"
+                  value={targetWater}
+                  onChange={(e) => setTargetWater(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="nl-btn nl-btn--primary nl-btn--full" disabled={saving}>
+              {saving ? 'Guardando...' : 'Guardar perfil y metas'}
+            </button>
+          </section>
+        </form>
+
+        {/* Columna derecha: Apariencia, PWA y Cuenta */}
+        <div className="nl-stack">
+          <section className="nl-panel nl-stack nl-stack--sm">
+            <div>
+              <h2>Apariencia</h2>
+              <p className="nl-text-sm nl-muted" style={{ marginBlockStart: '0.25rem' }}>
+                Sigue el tema de tu dispositivo o fija el modo oscuro o claro.
+              </p>
+            </div>
+
+            <div className="nl-segmented" role="radiogroup" aria-label="Selector de tema visual">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={themePref === 'system'}
+                className={`nl-segmented-option ${themePref === 'system' ? 'active' : ''}`}
+                onClick={() => handleThemeSelect('system')}
               >
-                <option value="male">Hombre</option>
-                <option value="female">Mujer</option>
-              </select>
-            </div>
-
-            <div className="col-6 col-sm-3">
-              <label htmlFor="profile-height" className="form-label small fw-semibold">
-                Altura (cm)
-              </label>
-              <input
-                id="profile-height"
-                type="number"
-                min={100}
-                max={250}
-                step="0.1"
-                className="form-control"
-                value={heightCm}
-                onChange={(e) => setHeightCm(e.target.value)}
-              />
-            </div>
-
-            <div className="col-6 col-sm-3">
-              <label htmlFor="profile-weight" className="form-label small fw-semibold">
-                Peso (kg)
-              </label>
-              <input
-                id="profile-weight"
-                type="number"
-                step="0.1"
-                min={25}
-                max={350}
-                className="form-control"
-                value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label htmlFor="profile-activity" className="form-label small fw-semibold">
-                Nivel de actividad
-              </label>
-              <select
-                id="profile-activity"
-                className="form-select"
-                value={activityLevel}
-                onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
+                Sistema{systemIsDark === null ? '' : ` (${systemIsDark ? 'Oscuro' : 'Claro'})`}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={themePref === 'dark'}
+                className={`nl-segmented-option ${themePref === 'dark' ? 'active' : ''}`}
+                onClick={() => handleThemeSelect('dark')}
               >
-                {(Object.keys(ACTIVITY_MULTIPLIERS) as ActivityLevel[]).map((key) => (
-                  <option key={key} value={key}>
-                    {ACTIVITY_MULTIPLIERS[key].label} — {ACTIVITY_MULTIPLIERS[key].description}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-12 col-sm-6">
-            Aplicacion de GYM  <label htmlFor="profile-goal" className="form-label small fw-semibold">
-                Objetivo
-              </label>
-              <select
-                id="profile-goal"
-                className="form-select"
-                value={goal}
-                onChange={(e) => setGoal(e.target.value as FitnessGoal)}
+                Oscuro
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={themePref === 'light'}
+                className={`nl-segmented-option ${themePref === 'light' ? 'active' : ''}`}
+                onClick={() => handleThemeSelect('light')}
               >
-                {(Object.keys(GOAL_LABELS) as FitnessGoal[]).map((key) => (
-                  <option key={key} value={key}>
-                    {GOAL_LABELS[key].label}
-                  </option>
-                ))}
-              </select>
+                Claro
+              </button>
             </div>
-          </div>
+          </section>
 
-          <button type="button" className="btn nl-ghost-btn w-100" onClick={handleCalculate}>
-            <i className="bi bi-calculator me-2" aria-hidden="true" />
-            Calcular metas recomendadas
-          </button>
+          <section className="nl-panel nl-stack nl-stack--sm">
+            <h2>Instalar en tu dispositivo</h2>
+            {installPrompt ? (
+              <button
+                type="button"
+                className="nl-btn nl-btn--primary nl-btn--full"
+                onClick={handleInstallClick}
+              >
+                <i className="bi bi-download" aria-hidden="true" />
+                Instalar NutriLens ahora
+              </button>
+            ) : null}
+            <ul className="nl-stack nl-stack--xs nl-muted" style={{ paddingInlineStart: '1.15rem' }}>
+              <li>
+                <strong>Android (Chrome):</strong> Toca el menú y elige <em>Instalar aplicación</em>{' '}
+                o <em>Añadir a pantalla de inicio</em>.
+              </li>
+              <li>
+                <strong>iPhone (Safari):</strong> Toca <em>Compartir</em> y selecciona{' '}
+                <em>Añadir a pantalla de inicio</em>.
+              </li>
+            </ul>
+          </section>
 
-          {calcSummary ? <p className="small nl-muted mt-2 mb-0 nl-tabular">{calcSummary}</p> : null}
-        </section>
-
-        {/* Ajuste manual de metas */}
-        <section className="nl-card p-3 mb-3">
-          <h2 className="nl-section-label mb-3">2. Metas diarias (editable manualmente)</h2>
-
-          <div className="row g-2 mb-3">
-            <div className="col-6 col-sm-4">
-              <label htmlFor="target-kcal" className="form-label small fw-semibold">
-                Calorías (kcal)
-              </label>
-              <input
-                id="target-kcal"
-                type="number"
-                min={800}
-                max={8000}
-                className="form-control"
-                value={targetCalories}
-                onChange={(e) => setTargetCalories(e.target.value)}
-              />
-            </div>
-
-            <div className="col-6 col-sm-4">
-              <label htmlFor="target-prot" className="form-label small fw-semibold">
-                Proteína (g)
-              </label>
-              <input
-                id="target-prot"
-                type="number"
-                min={20}
-                max={600}
-                className="form-control"
-                value={targetProtein}
-                onChange={(e) => setTargetProtein(e.target.value)}
-              />
-            </div>
-
-            <div className="col-6 col-sm-4">
-              <label htmlFor="target-carbs" className="form-label small fw-semibold">
-                Carbohidratos (g)
-              </label>
-              <input
-                id="target-carbs"
-                type="number"
-                min={0}
-                max={1000}
-                className="form-control"
-                value={targetCarbs}
-                onChange={(e) => setTargetCarbs(e.target.value)}
-              />
-            </div>
-
-            <div className="col-6 col-sm-6">
-              <label htmlFor="target-fat" className="form-label small fw-semibold">
-                Grasas (g)
-              </label>
-              <input
-                id="target-fat"
-                type="number"
-                min={10}
-                max={400}
-                className="form-control"
-                value={targetFat}
-                onChange={(e) => setTargetFat(e.target.value)}
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label htmlFor="target-water" className="form-label small fw-semibold">
-                Agua diaria (ml)
-              </label>
-              <input
-                id="target-water"
-                type="number"
-                min={500}
-                max={10000}
-                step={50}
-                className="form-control"
-                value={targetWater}
-                onChange={(e) => setTargetWater(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <button type="submit" className="btn nl-brand-btn w-100 py-2" disabled={saving}>
-            {saving ? 'Guardando...' : 'Guardar perfil y metas'}
-          </button>
-        </section>
-      </form>
-
-      {/* Apariencia */}
-      <section className="nl-card p-3 mb-3">
-        <h2 className="nl-section-label mb-2">3. Apariencia</h2>
-        <p className="small nl-muted mb-3">
-          Sigue el tema de tu dispositivo o fija el modo oscuro o claro.
-        </p>
-
-        <div className="nl-cat-pills" role="group" aria-label="Selector de tema visual">
-          <button
-            type="button"
-            className={`nl-cat-pill ${themePref === 'system' ? 'active' : ''}`}
-            aria-pressed={themePref === 'system'}
-            onClick={() => handleThemeSelect('system')}
-          >
-            Sistema{systemIsDark === null ? '' : ` (${systemIsDark ? 'Oscuro' : 'Claro'})`}
-          </button>
-          <button
-            type="button"
-            className={`nl-cat-pill ${themePref === 'dark' ? 'active' : ''}`}
-            aria-pressed={themePref === 'dark'}
-            onClick={() => handleThemeSelect('dark')}
-          >
-            Oscuro
-          </button>
-          <button
-            type="button"
-            className={`nl-cat-pill ${themePref === 'light' ? 'active' : ''}`}
-            aria-pressed={themePref === 'light'}
-            onClick={() => handleThemeSelect('light')}
-          >
-            Claro
-          </button>
+          <section className="nl-panel nl-panel--compact">
+            <button
+              type="button"
+              className="nl-btn nl-btn--danger-outline nl-btn--full"
+              onClick={handleLogout}
+            >
+              <i className="bi bi-box-arrow-right" aria-hidden="true" />
+              Cerrar sesión
+            </button>
+          </section>
         </div>
-      </section>
+      </div>
 
-      {/* Instalar en el teléfono */}
-      <section className="nl-card p-3 mb-3">
-        <h2 className="nl-section-label mb-2">4. Instalar en tu teléfono (PWA)</h2>
-        {installPrompt ? (
-          <button
-            type="button"
-            className="btn nl-brand-btn w-100 mb-2"
-            onClick={handleInstallClick}
-          >
-            <i className="bi bi-download me-2" aria-hidden="true" />
-            Instalar NutriLens en este dispositivo
-          </button>
-        ) : null}
-        <ul className="small nl-muted mb-0 ps-3">
-          <li className="mb-1">
-            <strong>Android (Chrome):</strong> Toca el menú ⋮ y elige{' '}
-            <em>Instalar aplicación</em> o <em>Añadir a pantalla de inicio</em>.
-          </li>
-          <li>
-            <strong>iPhone (Safari):</strong> Toca el botón <em>Compartir</em> y selecciona{' '}
-            <em>Añadir a pantalla de inicio</em>.
-          </li>
-        </ul>
-      </section>
-
-      {/* Cerrar sesión */}
-      <section className="nl-card p-3">
-        <button
-          type="button"
-          className="btn btn-outline-danger w-100 fw-semibold"
-          onClick={handleLogout}
-        >
-          <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />
-          Cerrar sesión
-        </button>
-      </section>
+      <ToastAviso message={savedMsg} onDismiss={() => setSavedMsg(null)} />
     </AppShell>
   );
 }

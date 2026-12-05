@@ -9,6 +9,7 @@ import type { Meal, WaterLog } from '@/types/nutricion';
 import { formatDateEs, getLocalDateString, getMealTypeMeta } from '@/lib/calculo-nutricion';
 import { AppShell } from '@/components/EstructuraApp';
 import { MealDetailDialog } from '@/components/DialogoDetalleComida';
+import { ToastAviso } from '@/components/ToastAviso';
 
 interface HistoryClientProps {
   userId: string;
@@ -37,6 +38,7 @@ export function HistoryClient({
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeMeal, setActiveMeal] = useState<Meal | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const localToday = getLocalDateString();
@@ -111,7 +113,6 @@ export function HistoryClient({
     [monthMeals, selectedDate]
   );
 
-  // Firmar bajo demanda únicamente las imágenes del día seleccionado (evita firmar todo el mes)
   useEffect(() => {
     const uncachedMeals = selectedDayRawMeals.filter(
       (m) => m.image_path && !signedCacheRef.current.has(m.image_path)
@@ -200,213 +201,217 @@ export function HistoryClient({
       signedCacheRef.current.delete(imagePath);
     }
     setMonthMeals((prev) => prev.filter((m) => m.id !== mealId));
+    setToastMsg('Comida eliminada del historial');
   };
 
   return (
     <AppShell
       title="Historial"
-      subtitle="Constancia mensual y desglose"
+      subtitle="Constancia mensual y desglose diario"
       headerRight={
-        <span className="nl-pill-badge nl-tabular">
-          <span
-            className="rounded-circle"
-            style={{ inlineSize: 7, blockSize: 7, backgroundColor: 'var(--nl-brand)' }}
-            aria-hidden="true"
-          />
-          {onTargetDaysCount} d en meta
+        <span className="nl-text-sm nl-fw-semibold nl-tabular nl-brand-text">
+          {onTargetDaysCount} {onTargetDaysCount === 1 ? 'día' : 'días'} en meta
         </span>
       }
     >
       {errorMsg ? (
-        <div className="alert alert-danger py-2 small mb-3 d-flex align-items-center justify-content-between gap-2" role="alert">
+        <div className="nl-alert nl-alert--danger" style={{ marginBlockEnd: '1.25rem' }} role="alert">
           <span>{errorMsg}</span>
-          <button type="button" className="btn btn-sm nl-ghost-btn" onClick={() => loadMonth()}>
+          <button type="button" className="nl-btn nl-btn--ghost nl-btn--sm" onClick={() => loadMonth()}>
             Reintentar
           </button>
         </div>
       ) : null}
 
-      <section className="nl-card p-3 mb-3">
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          <button
-            type="button"
-            className="btn btn-sm nl-ghost-btn"
-            aria-label="Mes anterior"
-            onClick={() => shiftMonth(-1)}
-          >
-            <i className="bi bi-chevron-left" aria-hidden="true" />
-          </button>
-          <h2 className="h6 mb-0 fw-bold text-capitalize">{monthLabel}</h2>
-          <button
-            type="button"
-            className="btn btn-sm nl-ghost-btn"
-            aria-label="Mes siguiente"
-            onClick={() => shiftMonth(1)}
-          >
-            <i className="bi bi-chevron-right" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="nl-calendar-grid text-center small nl-muted mb-2">
-          <span>Lun</span>
-          <span>Mar</span>
-          <span>Mié</span>
-          <span>Jue</span>
-          <span>Vie</span>
-          <span>Sáb</span>
-          <span>Dom</span>
-        </div>
-
-        <div className="nl-calendar-grid">
-          {Array.from({ length: firstWeekday }).map((_, i) => (
-            <div key={`empty-${i}`} aria-hidden="true" />
-          ))}
-
-          {Array.from({ length: monthRange.lastDay }).map((_, idx) => {
-            const dayNum = idx + 1;
-            const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-            const kcal = caloriesByDay.get(dateStr) ?? 0;
-            const hasMeals = kcal > 0;
-            const onTarget =
-              hasMeals && kcal >= targetCalories * 0.85 && kcal <= targetCalories * 1.1;
-
-            return (
-              <button
-                key={dateStr}
-                type="button"
-                className={`nl-calendar-day ${selectedDate === dateStr ? 'selected' : ''}`}
-                aria-label={`${dayNum} de ${monthLabel}${
-                  onTarget
-                    ? `, ${kcal} kcal, en meta`
-                    : hasMeals
-                      ? `, ${kcal} kcal`
-                      : ', sin registros'
-                }`}
-                onClick={() => setSelectedDate(dateStr)}
-              >
-                <span>{dayNum}</span>
-                {onTarget ? (
-                  <span className="nl-calendar-marker-goal" aria-hidden="true" />
-                ) : hasMeals ? (
-                  <span className="nl-calendar-marker-partial" aria-hidden="true" />
-                ) : (
-                  <span className="nl-calendar-marker-empty" aria-hidden="true" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Leyenda dual forma + color */}
-        <div className="d-flex gap-3 mt-3 small nl-muted justify-content-center flex-wrap">
-          <span className="d-inline-flex align-items-center gap-1">
-            <span className="nl-calendar-marker-goal" aria-hidden="true" />
-            Meta cumplida (círculo)
-          </span>
-          <span className="d-inline-flex align-items-center gap-1">
-            <span className="nl-calendar-marker-partial" aria-hidden="true" />
-            Con registros (cuadrado)
-          </span>
-        </div>
-      </section>
-
-      <section className="nl-card p-3">
-        <div className="d-flex align-items-center justify-content-between gap-2 mb-3 flex-wrap">
-          <div>
-            <h2 className="h6 fw-bold mb-0">{formatDateEs(selectedDate, todayStr)}</h2>
-            <div className="small nl-muted nl-tabular">{selectedDate}</div>
+      <div className="nl-split">
+        {/* Calendario mensual */}
+        <section className="nl-panel nl-split-sticky">
+          <div className="nl-row nl-row--between" style={{ marginBlockEnd: '1rem' }}>
+            <button
+              type="button"
+              className="nl-btn nl-btn--ghost nl-btn--icon"
+              aria-label="Mes anterior"
+              onClick={() => shiftMonth(-1)}
+            >
+              <i className="bi bi-chevron-left" aria-hidden="true" />
+            </button>
+            <h2 style={{ textTransform: 'capitalize' }}>{monthLabel}</h2>
+            <button
+              type="button"
+              className="nl-btn nl-btn--ghost nl-btn--icon"
+              aria-label="Mes siguiente"
+              onClick={() => shiftMonth(1)}
+            >
+              <i className="bi bi-chevron-right" aria-hidden="true" />
+            </button>
           </div>
-          <Link
-            href={`/?date=${selectedDate}`}
-            className="btn btn-sm nl-brand-btn rounded-pill px-3"
-          >
-            Abrir día
-          </Link>
-        </div>
 
-        <div className="row g-2 mb-3 text-center nl-tabular">
-          <div className="col-3">
-            <div className="nl-surface-elevated p-2">
-              <div className="nl-section-label">Kcal</div>
-              <div className="fw-bold">{selectedDayTotals.kcal}</div>
-            </div>
+          <div className="nl-calendar-grid">
+            {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => (
+              <span key={d} className="nl-calendar-weekday">
+                {d}
+              </span>
+            ))}
           </div>
-          <div className="col-3">
-            <div className="nl-surface-elevated p-2">
-              <div className="nl-section-label" style={{ color: 'var(--nl-protein)' }}>
-                Prot
-              </div>
-              <div className="fw-bold">{selectedDayTotals.prot.toFixed(0)}g</div>
-            </div>
-          </div>
-          <div className="col-3">
-            <div className="nl-surface-elevated p-2">
-              <div className="nl-section-label" style={{ color: 'var(--nl-carbs)' }}>
-                Carb
-              </div>
-              <div className="fw-bold">{selectedDayTotals.carbs.toFixed(0)}g</div>
-            </div>
-          </div>
-          <div className="col-3">
-            <div className="nl-surface-elevated p-2">
-              <div className="nl-section-label" style={{ color: 'var(--nl-water)' }}>
-                Agua
-              </div>
-              <div className="fw-bold">{(selectedDayTotals.water / 1000).toFixed(1)}L</div>
-            </div>
-          </div>
-        </div>
 
-        {loading ? (
-          <p className="nl-muted small mb-0">Cargando...</p>
-        ) : selectedDayMeals.length === 0 ? (
-          <p className="nl-muted small mb-0">No hay comidas registradas para esta fecha.</p>
-        ) : (
-          <div className="d-flex flex-column gap-2">
-            {selectedDayMeals.map((meal) => {
-              const meta = getMealTypeMeta(meal.meal_type);
+          <div className="nl-calendar-grid">
+            {Array.from({ length: firstWeekday }).map((_, i) => (
+              <div key={`empty-${i}`} aria-hidden="true" />
+            ))}
+
+            {Array.from({ length: monthRange.lastDay }).map((_, idx) => {
+              const dayNum = idx + 1;
+              const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+              const kcal = caloriesByDay.get(dateStr) ?? 0;
+              const hasMeals = kcal > 0;
+              const onTarget =
+                hasMeals && kcal >= targetCalories * 0.85 && kcal <= targetCalories * 1.1;
+
               return (
                 <button
-                  key={meal.id}
+                  key={dateStr}
                   type="button"
-                  className="nl-meal-row"
-                  onClick={() => setActiveMeal(meal)}
+                  className={`nl-calendar-day ${selectedDate === dateStr ? 'selected' : ''}`}
+                  aria-label={`${dayNum} de ${monthLabel}${
+                    onTarget
+                      ? `, ${kcal} kcal, en meta`
+                      : hasMeals
+                        ? `, ${kcal} kcal`
+                        : ', sin registros'
+                  }`}
+                  onClick={() => setSelectedDate(dateStr)}
                 >
-                  {meal.signed_image_url ? (
-                    <Image
-                      src={meal.signed_image_url}
-                      alt={meal.title}
-                      width={54}
-                      height={54}
-                      unoptimized
-                      className="nl-meal-thumb"
-                    />
+                  <span>{dayNum}</span>
+                  {onTarget ? (
+                    <span className="nl-calendar-marker-goal" aria-hidden="true" />
+                  ) : hasMeals ? (
+                    <span className="nl-calendar-marker-partial" aria-hidden="true" />
                   ) : (
-                    <div className="nl-meal-thumb-placeholder" aria-hidden="true">
-                      <i className={`bi ${meta.icon}`} />
-                    </div>
+                    <span className="nl-calendar-marker-empty" aria-hidden="true" />
                   )}
-                  <div className="flex-grow-1 min-w-0">
-                    <div className="nl-section-label" style={{ color: 'var(--nl-brand)' }}>
-                      {meta.label}
-                    </div>
-                    <div className="fw-bold text-truncate">{meal.title}</div>
-                  </div>
-                  <div className="fw-bold nl-tabular text-nowrap flex-shrink-0">
-                    {meal.total_calories} kcal
-                  </div>
                 </button>
               );
             })}
           </div>
-        )}
-      </section>
+
+          <div
+            className="nl-row nl-row--wrap nl-text-sm nl-muted"
+            style={{ justifyContent: 'center', marginBlockStart: '1rem', gap: '1rem' }}
+          >
+            <span className="nl-row" style={{ gap: '0.35rem' }}>
+              <span className="nl-calendar-marker-goal" aria-hidden="true" />
+              Meta cumplida (círculo)
+            </span>
+            <span className="nl-row" style={{ gap: '0.35rem' }}>
+              <span className="nl-calendar-marker-partial" aria-hidden="true" />
+              Con registros (cuadrado)
+            </span>
+          </div>
+        </section>
+
+        {/* Detalle del día seleccionado */}
+        <section className="nl-panel nl-stack nl-stack--sm">
+          <div className="nl-row nl-row--between nl-row--wrap">
+            <div>
+              <h2>{formatDateEs(selectedDate, todayStr)}</h2>
+              <div className="nl-text-sm nl-muted nl-tabular">{selectedDate}</div>
+            </div>
+            <Link
+              href={`/?date=${selectedDate}`}
+              className="nl-btn nl-btn--primary nl-btn--sm nl-btn--pill"
+            >
+              Abrir día
+            </Link>
+          </div>
+
+          <div className="nl-grid-4 nl-text-center nl-tabular">
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-muted">Calorías</div>
+              <div className="nl-fw-bold">{selectedDayTotals.kcal}</div>
+            </div>
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-protein)' }}>
+                Proteína
+              </div>
+              <div className="nl-fw-bold">{selectedDayTotals.prot.toFixed(0)} g</div>
+            </div>
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-carbs)' }}>
+                Carbos
+              </div>
+              <div className="nl-fw-bold">{selectedDayTotals.carbs.toFixed(0)} g</div>
+            </div>
+            <div className="nl-tint-block">
+              <div className="nl-text-sm nl-fw-semibold" style={{ color: 'var(--nl-water)' }}>
+                Agua
+              </div>
+              <div className="nl-fw-bold">{(selectedDayTotals.water / 1000).toFixed(1)} L</div>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="nl-stack nl-stack--xs" aria-busy="true">
+              <div className="nl-skeleton" style={{ blockSize: 72 }} />
+              <div className="nl-skeleton" style={{ blockSize: 72 }} />
+            </div>
+          ) : selectedDayMeals.length === 0 ? (
+            <div className="nl-empty">
+              <i className="bi bi-journal-plus" aria-hidden="true" />
+              <p className="nl-text-sm">No hay comidas registradas para esta fecha.</p>
+              <Link
+                href={`/escanear?date=${selectedDate}`}
+                className="nl-btn nl-btn--ghost nl-btn--sm nl-btn--pill"
+              >
+                Registrar comida
+              </Link>
+            </div>
+          ) : (
+            <div className="nl-stack nl-stack--xs">
+              {selectedDayMeals.map((meal) => {
+                const meta = getMealTypeMeta(meal.meal_type);
+                return (
+                  <button
+                    key={meal.id}
+                    type="button"
+                    className="nl-meal-row"
+                    onClick={() => setActiveMeal(meal)}
+                  >
+                    {meal.signed_image_url ? (
+                      <Image
+                        src={meal.signed_image_url}
+                        alt={meal.title}
+                        width={56}
+                        height={56}
+                        unoptimized
+                        className="nl-meal-thumb"
+                      />
+                    ) : (
+                      <div className="nl-meal-thumb-placeholder" aria-hidden="true">
+                        <i className={`bi ${meta.icon}`} />
+                      </div>
+                    )}
+                    <div className="nl-flex-1 nl-min-w-0">
+                      <div className="nl-text-sm nl-brand-text nl-fw-semibold">{meta.label}</div>
+                      <div className="nl-fw-bold nl-truncate">{meal.title}</div>
+                    </div>
+                    <div className="nl-fw-bold nl-tabular nl-nowrap nl-shrink-0">
+                      {meal.total_calories} kcal
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
 
       <MealDetailDialog
         meal={activeMeal}
         onClose={() => setActiveMeal(null)}
         onDelete={handleDeleteMeal}
       />
+
+      <ToastAviso message={toastMsg} onDismiss={() => setToastMsg(null)} />
     </AppShell>
   );
 }

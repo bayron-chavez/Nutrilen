@@ -32,7 +32,7 @@ export function applyThemePreference(pref: ThemePreference) {
     meta.content = pref === 'system' ? 'light dark' : pref;
   }
 
-  document.documentElement.dataset.bsTheme = resolveEffectiveTheme(pref);
+  document.documentElement.dataset.theme = resolveEffectiveTheme(pref);
 }
 
 export function readStoredThemePreference(): ThemePreference {
@@ -54,7 +54,7 @@ export function ThemeSync() {
       if (meta) {
         meta.content = stored === 'system' ? 'light dark' : stored;
       }
-      document.documentElement.dataset.bsTheme = resolveEffectiveTheme(stored);
+      document.documentElement.dataset.theme = resolveEffectiveTheme(stored);
     };
 
     sync();

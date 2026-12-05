@@ -23,7 +23,7 @@ export function MacroBars({
       color: 'var(--nl-protein)',
     },
     {
-      label: 'Carbs',
+      label: 'Carbohidratos',
       value: carbs,
       target: targetCarbs,
       color: 'var(--nl-carbs)',
@@ -37,29 +37,27 @@ export function MacroBars({
   ];
 
   return (
-    <div
-      className="row g-3 mt-3 pt-3"
-      style={{ borderTop: '1px solid var(--nl-border)' }}
-    >
+    <div className="nl-macro-grid">
       {items.map((item) => {
         const pct = Math.min(100, Math.round((item.value / Math.max(1, item.target)) * 100));
         return (
-          <div key={item.label} className="col-4">
-            <div className="d-flex justify-content-between align-items-baseline mb-1">
-              <span
-                className="nl-section-label"
-                style={{ color: item.color, fontSize: '0.75rem' }}
-              >
+          <div key={item.label} className="nl-min-w-0">
+            <div className="nl-row nl-row--between nl-row--baseline" style={{ gap: '0.25rem' }}>
+              <span className="nl-text-sm nl-fw-semibold nl-truncate" style={{ color: item.color }}>
                 {item.label}
               </span>
-              <span className="nl-muted nl-tabular" style={{ fontSize: '0.75rem' }}>
-                {pct}%
-              </span>
+              <span className="nl-text-sm nl-muted nl-tabular">{pct}%</span>
             </div>
 
-            <div className="small fw-bold nl-tabular mb-1">
+            <div
+              className="nl-text-sm nl-fw-bold nl-tabular"
+              style={{ marginBlock: '0.25rem 0.4rem' }}
+            >
               {Math.round(item.value)}
-              <span className="nl-muted fw-normal"> / {item.target}g</span>
+              <span className="nl-muted" style={{ fontWeight: 400 }}>
+                {' '}
+                / {item.target}g
+              </span>
             </div>
 
             <div

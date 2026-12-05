@@ -100,39 +100,37 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <main className="nl-auth-shell">
-      <div className="nl-card p-4 mx-auto w-100" style={{ maxInlineSize: 430 }}>
-        <div className="text-center mb-4">
+      <div className="nl-panel nl-stack" style={{ maxInlineSize: 440, inlineSize: '100%' }}>
+        <div className="nl-stack nl-stack--xs nl-text-center" style={{ alignItems: 'center' }}>
           <div
-            className="nl-monogram mx-auto mb-3"
+            className="nl-monogram"
             style={{ inlineSize: 48, blockSize: 48, borderRadius: '0.85rem' }}
             aria-hidden="true"
           >
             <LogoMarca size={48} />
           </div>
-          <h1 className="h4 fw-bold mb-1">
-            {isRegister ? 'Crea tu cuenta en NutriLens' : 'Inicia sesión en NutriLens'}
-          </h1>
-          <p className="nl-muted small mb-0">
+          <h1>{isRegister ? 'Crea tu cuenta en NutriLens' : 'Inicia sesión en NutriLens'}</h1>
+          <p className="nl-muted nl-text-sm">
             Control diario de calorías, macros e hidratación
           </p>
         </div>
 
         {errorMsg ? (
-          <div className="alert alert-danger py-2 small" role="alert">
-            {errorMsg}
+          <div className="nl-alert nl-alert--danger" role="alert">
+            <span>{errorMsg}</span>
           </div>
         ) : null}
 
         {infoMsg ? (
-          <div className="alert alert-success py-2 small" role="status">
-            {infoMsg}
+          <div className="nl-alert nl-alert--ok" role="status">
+            <span>{infoMsg}</span>
           </div>
         ) : null}
 
-        <form ref={formRef} onSubmit={handleSubmit} noValidate>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="nl-stack nl-stack--sm">
           {isRegister ? (
-            <div className="mb-3 nl-field">
-              <label htmlFor="full-name" className="form-label fw-semibold">
+            <div className="nl-field">
+              <label htmlFor="full-name" className="nl-label">
                 Nombre
               </label>
               <span id="name-hint" className="nl-hint">
@@ -142,7 +140,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 type="text"
                 id="full-name"
                 name="full-name"
-                className="form-control"
+                className="nl-input"
                 autoComplete="name"
                 enterKeyHint="next"
                 required
@@ -160,8 +158,8 @@ export function AuthForm({ mode }: AuthFormProps) {
             </div>
           ) : null}
 
-          <div className="mb-3 nl-field">
-            <label htmlFor="email" className="form-label fw-semibold">
+          <div className="nl-field">
+            <label htmlFor="email" className="nl-label">
               Correo electrónico
             </label>
             <span id="email-hint" className="nl-hint">
@@ -171,7 +169,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               type="email"
               id="email"
               name="email"
-              className="form-control"
+              className="nl-input"
               autoComplete="username"
               spellCheck={false}
               enterKeyHint="next"
@@ -189,8 +187,8 @@ export function AuthForm({ mode }: AuthFormProps) {
             </div>
           </div>
 
-          <div className="mb-3 nl-field">
-            <label htmlFor="password" className="form-label fw-semibold">
+          <div className="nl-field">
+            <label htmlFor="password" className="nl-label">
               Contraseña
             </label>
 
@@ -202,12 +200,12 @@ export function AuthForm({ mode }: AuthFormProps) {
               </ul>
             ) : null}
 
-            <div className="input-group">
+            <div className="nl-input-group">
               <input
                 type={showPassword ? 'text' : 'password'}
                 id="password"
                 name="password"
-                className="form-control"
+                className="nl-input"
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                 enterKeyHint="done"
                 required
@@ -220,7 +218,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               />
               <button
                 type="button"
-                className="btn nl-ghost-btn"
+                className="nl-btn nl-btn--ghost nl-btn--icon"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               >
@@ -242,34 +240,31 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           <button
             type="submit"
-            className="btn nl-brand-btn w-100 py-2 mt-2"
+            className="nl-btn nl-btn--primary nl-btn--full"
+            style={{ marginBlockStart: '0.25rem' }}
             disabled={loading}
           >
-            {loading
-              ? 'Procesando...'
-              : isRegister
-                ? 'Crear cuenta'
-                : 'Iniciar sesión'}
+            {loading ? 'Procesando...' : isRegister ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </form>
 
-        <div className="text-center mt-4 small">
+        <p className="nl-text-center nl-text-sm nl-muted" style={{ marginInline: 'auto' }}>
           {isRegister ? (
             <>
               ¿Ya tienes cuenta?{' '}
-              <Link href="/login" className="fw-semibold nl-brand-text text-decoration-none">
+              <Link href="/login" className="nl-fw-semibold nl-brand-text">
                 Inicia sesión
               </Link>
             </>
           ) : (
             <>
               ¿No tienes cuenta?{' '}
-              <Link href="/registro" className="fw-semibold nl-brand-text text-decoration-none">
+              <Link href="/registro" className="nl-fw-semibold nl-brand-text">
                 Crear cuenta gratis
               </Link>
             </>
           )}
-        </div>
+        </p>
       </div>
     </main>
   );

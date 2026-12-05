@@ -4,17 +4,19 @@ import { LogoMarca } from '@/components/LogoMarca';
 export default function NotFoundPage() {
   return (
     <main className="nl-auth-shell">
-      <div className="nl-card p-4 mx-auto w-100 text-center" style={{ maxInlineSize: 440 }}>
-        <div className="nl-monogram mx-auto mb-3" aria-hidden="true">
-          <LogoMarca size={32} />
+      <div className="nl-panel nl-stack nl-stack--sm nl-text-center" style={{ maxInlineSize: 440, inlineSize: '100%' }}>
+        <div className="nl-monogram" style={{ marginInline: 'auto', inlineSize: 44, blockSize: 44 }} aria-hidden="true">
+          <LogoMarca size={44} />
         </div>
-        <h1 className="h5 fw-bold mb-2">Página no encontrada</h1>
-        <p className="nl-muted small mb-4">
+        <h1>Página no encontrada</h1>
+        <p className="nl-muted nl-text-sm" style={{ marginInline: 'auto' }}>
           La dirección que buscas no existe o fue movida dentro de NutriLens.
         </p>
-        <Link href="/" className="btn nl-brand-btn px-4">
-          Volver al panel diario
-        </Link>
+        <div style={{ marginBlockStart: '0.5rem' }}>
+          <Link href="/" className="nl-btn nl-btn--primary">
+            Volver al panel diario
+          </Link>
+        </div>
       </div>
     </main>
   );

@@ -2,14 +2,7 @@ import { LogoMarca } from '@/components/LogoMarca';
 
 export default function LoadingPage() {
   return (
-    <main
-      className="nl-loading-screen"
-      role="status"
-      aria-live="polite"
-      aria-label="Cargando"
-    >
-      <div className="nl-loading-glow" aria-hidden="true" />
-
+    <main className="nl-loading-screen" role="status" aria-live="polite" aria-label="Cargando">
       <div className="nl-loading-content">
         <div className="nl-loading-orbit" aria-hidden="true">
           <svg
@@ -23,7 +16,7 @@ export default function LoadingPage() {
               r="50"
               stroke="var(--nl-border)"
               strokeWidth="3"
-              opacity="0.45"
+              opacity="0.55"
             />
             <circle
               cx="56"
@@ -32,39 +25,19 @@ export default function LoadingPage() {
               stroke="var(--nl-brand)"
               strokeWidth="3.5"
               strokeLinecap="round"
-              strokeDasharray="95 220"
+              strokeDasharray="92 220"
             />
           </svg>
 
-          <svg
-            className="nl-loading-ring nl-loading-ring--mid"
-            viewBox="0 0 112 112"
-            fill="none"
-          >
+          <svg className="nl-loading-ring nl-loading-ring--mid" viewBox="0 0 112 112" fill="none">
             <circle
               cx="56"
               cy="56"
-              r="39"
+              r="38"
               stroke="var(--nl-protein)"
-              strokeWidth="3"
+              strokeWidth="2.75"
               strokeLinecap="round"
-              strokeDasharray="70 180"
-            />
-          </svg>
-
-          <svg
-            className="nl-loading-ring nl-loading-ring--inner"
-            viewBox="0 0 112 112"
-            fill="none"
-          >
-            <circle
-              cx="56"
-              cy="56"
-              r="29"
-              stroke="var(--nl-carbs)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="45 140"
+              strokeDasharray="68 180"
             />
           </svg>
 
@@ -73,14 +46,7 @@ export default function LoadingPage() {
           </div>
         </div>
 
-        <p className="nl-loading-label">
-          <span>Cargando</span>
-          <span aria-hidden="true" className="d-inline-flex">
-            <span className="nl-loading-dot">.</span>
-            <span className="nl-loading-dot">.</span>
-            <span className="nl-loading-dot">.</span>
-          </span>
-        </p>
+        <p className="nl-loading-label">Cargando tu panel</p>
       </div>
     </main>
   );

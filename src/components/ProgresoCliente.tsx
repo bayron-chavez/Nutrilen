@@ -6,6 +6,7 @@ import { getLocalDateString, shiftDateString } from '@/lib/calculo-nutricion';
 import type { WeightLog } from '@/types/nutricion';
 import { AppShell } from '@/components/EstructuraApp';
 import { NativeDialog } from '@/components/DialogoNativo';
+import { ToastAviso } from '@/components/ToastAviso';
 
 interface DailyCaloriePoint {
   date: string;
@@ -38,6 +39,7 @@ export function ProgressClient({
   const [saving, setSaving] = useState(false);
   const [dialogErrorMsg, setDialogErrorMsg] = useState<string | null>(null);
   const [pageErrorMsg, setPageErrorMsg] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const localToday = getLocalDateString();
@@ -100,6 +102,7 @@ export function ProgressClient({
       );
       setNotesInput('');
       setDialogOpen(false);
+      setToastMsg(`Peso registrado: ${saved.weight_kg} kg`);
     } catch {
       setDialogErrorMsg('No se pudo guardar el registro de peso.');
     } finally {
@@ -118,6 +121,7 @@ export function ProgressClient({
         .eq('user_id', userId);
       if (error) throw error;
       setWeights((prev) => prev.filter((w) => w.id !== id));
+      setToastMsg('Registro de peso eliminado');
     } catch {
       setPageErrorMsg('No se pudo eliminar el registro de peso. Intenta nuevamente.');
     }
@@ -125,10 +129,10 @@ export function ProgressClient({
 
   const chartPoints = useMemo(() => {
     if (weights.length < 2) return null;
-    const width = 320;
-    const height = 128;
-    const padX = 12;
-    const padY = 16;
+    const width = 340;
+    const height = 136;
+    const padX = 14;
+    const padY = 18;
     const values = weights.map((w) => Number(w.weight_kg));
     const min = Math.min(...values) - 0.5;
     const max = Math.max(...values) + 0.5;
@@ -189,11 +193,11 @@ export function ProgressClient({
   return (
     <AppShell
       title="Progreso"
-      subtitle="Evolución de peso y balance semanal"
+      subtitle="Evolución de peso corporal y balance de los últimos 7 días"
       headerRight={
         <button
           type="button"
-          className="btn btn-sm nl-brand-btn rounded-pill px-3"
+          className="nl-btn nl-btn--primary nl-btn--sm nl-btn--pill"
           onClick={openWeightDialog}
         >
           + Pesarme
@@ -201,225 +205,244 @@ export function ProgressClient({
       }
     >
       {pageErrorMsg ? (
-        <div className="alert alert-danger py-2 small mb-3" role="alert">
-          {pageErrorMsg}
+        <div className="nl-alert nl-alert--danger" style={{ marginBlockEnd: '1.25rem' }} role="alert">
+          <span>{pageErrorMsg}</span>
         </div>
       ) : null}
 
-      {/* Peso corporal */}
-      <section className="nl-card p-3 p-sm-4 mb-3">
-        <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-          <h2 className="nl-section-label mb-0">Peso corporal</h2>
-          {stats ? (
-            <span className="nl-accent-badge nl-tabular">
-              {stats.diff > 0 ? `+${stats.diff}` : stats.diff} kg total
-            </span>
-          ) : null}
-        </div>
-
-        {stats ? (
-          <div className="d-flex align-items-baseline justify-content-between gap-2 mb-3 flex-wrap">
-            <div className="d-flex align-items-baseline gap-1">
-              <span
-                className="nl-display nl-tabular fw-bold lh-1"
-                style={{ fontSize: 'clamp(2rem, 1.5rem + 1.8vw, 2.5rem)' }}
-              >
-                {stats.current}
-              </span>
-              <span className="nl-muted fw-semibold">kg</span>
+      <div className="nl-split nl-split--even">
+        {/* Columna izquierda: Evolución de peso */}
+        <div className="nl-stack">
+          <section className="nl-panel nl-stack nl-stack--sm">
+            <div className="nl-section-head" style={{ marginBlockEnd: 0 }}>
+              <h2>Peso corporal</h2>
+              {stats ? (
+                <span className="nl-text-sm nl-brand-text nl-fw-semibold nl-tabular">
+                  {stats.diff > 0 ? `+${stats.diff}` : stats.diff} kg acumulado
+                </span>
+              ) : null}
             </div>
-            <div className="small nl-muted nl-tabular">Inicio: {stats.first} kg</div>
-          </div>
-        ) : (
-          <p className="nl-muted small mb-0">
-            Aún no registras tu peso. Toca <strong>+ Pesarme</strong> arriba para iniciar tu curva.
-          </p>
-        )}
 
-        {chartPoints ? (
-          <div>
-            <svg
-              viewBox={`0 0 ${chartPoints.width} ${chartPoints.height}`}
-              className="w-100 d-block"
-              role="img"
-              aria-label="Gráfica de evolución de peso corporal"
-            >
-              <defs>
-                <linearGradient id="nlWeightFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--nl-brand)" stopOpacity="0.26" />
-                  <stop offset="100%" stopColor="var(--nl-brand)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <line
-                x1="0"
-                y1="28"
-                x2={chartPoints.width}
-                y2="28"
-                stroke="var(--nl-border)"
-                strokeDasharray="3 3"
-              />
-              <line
-                x1="0"
-                y1="68"
-                x2={chartPoints.width}
-                y2="68"
-                stroke="var(--nl-border)"
-                strokeDasharray="3 3"
-              />
-              <path d={chartPoints.areaPath} fill="url(#nlWeightFill)" />
-              <polyline
-                fill="none"
-                stroke="var(--nl-brand)"
-                strokeWidth="2.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={chartPoints.polyline}
-              />
-              {chartPoints.coords.map((pt, idx) => {
-                const isLast = idx === chartPoints.coords.length - 1;
-                return (
-                  <g key={pt.date}>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isLast ? 4.8 : 3.2}
-                      fill={isLast ? 'var(--nl-brand)' : 'var(--nl-surface)'}
-                      stroke="var(--nl-brand)"
-                      strokeWidth="2"
-                    />
-                    <title>{`${pt.date}: ${pt.weight} kg`}</title>
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="d-flex justify-content-between small nl-muted nl-tabular mt-2">
-              <span>{weights[0]?.logged_date}</span>
-              <span>
-                Rango {chartPoints.min}–{chartPoints.max} kg
-              </span>
-              <span className="fw-semibold" style={{ color: 'var(--nl-text)' }}>
-                {weights[weights.length - 1]?.logged_date}
-              </span>
-            </div>
-          </div>
-        ) : null}
-      </section>
-
-      {/* Calorías últimos 7 días con línea de meta */}
-      <section className="nl-card p-3 p-sm-4 mb-3">
-        <div className="d-flex justify-content-between align-items-baseline mb-3">
-          <div>
-            <h2 className="nl-section-label mb-1">Calorías · Últimos 7 días</h2>
-            <div className="small nl-muted nl-tabular">Meta: {targetCalories} kcal</div>
-          </div>
-          {avgCalories > 0 ? (
-            <div className="text-end nl-tabular">
-              <div className="fw-bold">{avgCalories}</div>
-              <div className="nl-muted" style={{ fontSize: '0.75rem' }}>
-                kcal prom.
+            {stats ? (
+              <div className="nl-row nl-row--between nl-row--baseline nl-row--wrap">
+                <div className="nl-row nl-row--baseline" style={{ gap: '0.4rem' }}>
+                  <span className="nl-metric-hero">{stats.current}</span>
+                  <span className="nl-metric-unit">kg</span>
+                </div>
+                <span className="nl-text-sm nl-muted nl-tabular">Inicio: {stats.first} kg</span>
               </div>
-            </div>
+            ) : (
+              <div className="nl-empty">
+                <i className="bi bi-speedometer2" aria-hidden="true" />
+                <p className="nl-text-sm">
+                  Aún no registras tu peso. Agrega tu primer pesaje para ver tu tendencia.
+                </p>
+                <button
+                  type="button"
+                  className="nl-btn nl-btn--ghost nl-btn--sm nl-btn--pill"
+                  onClick={openWeightDialog}
+                >
+                  Registrar primer peso
+                </button>
+              </div>
+            )}
+
+            {chartPoints ? (
+              <div>
+                <svg
+                  viewBox={`0 0 ${chartPoints.width} ${chartPoints.height}`}
+                  style={{ inlineSize: '100%' }}
+                  role="img"
+                  aria-label="Gráfica de evolución de peso corporal"
+                >
+                  <defs>
+                    <linearGradient id="nlWeightFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--nl-brand)" stopOpacity="0.24" />
+                      <stop offset="100%" stopColor="var(--nl-brand)" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <line
+                    x1="0"
+                    y1="30"
+                    x2={chartPoints.width}
+                    y2="30"
+                    stroke="var(--nl-border)"
+                    strokeDasharray="3 3"
+                  />
+                  <line
+                    x1="0"
+                    y1="74"
+                    x2={chartPoints.width}
+                    y2="74"
+                    stroke="var(--nl-border)"
+                    strokeDasharray="3 3"
+                  />
+                  <path d={chartPoints.areaPath} fill="url(#nlWeightFill)" />
+                  <polyline
+                    fill="none"
+                    stroke="var(--nl-brand)"
+                    strokeWidth="2.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    points={chartPoints.polyline}
+                  />
+                  {chartPoints.coords.map((pt, idx) => {
+                    const isLast = idx === chartPoints.coords.length - 1;
+                    return (
+                      <g key={pt.date}>
+                        <circle
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={isLast ? 4.8 : 3.2}
+                          fill={isLast ? 'var(--nl-brand)' : 'var(--nl-surface)'}
+                          stroke="var(--nl-brand)"
+                          strokeWidth="2"
+                        />
+                        <title>{`${pt.date}: ${pt.weight} kg`}</title>
+                      </g>
+                    );
+                  })}
+                </svg>
+                <div
+                  className="nl-row nl-row--between nl-text-sm nl-muted nl-tabular"
+                  style={{ marginBlockStart: '0.5rem' }}
+                >
+                  <span>{weights[0]?.logged_date}</span>
+                  <span>
+                    Rango {chartPoints.min} a {chartPoints.max} kg
+                  </span>
+                  <span className="nl-fw-semibold" style={{ color: 'var(--nl-text)' }}>
+                    {weights[weights.length - 1]?.logged_date}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {weights.length > 0 ? (
+            <section className="nl-panel nl-stack nl-stack--sm">
+              <div className="nl-section-head" style={{ marginBlockEnd: 0 }}>
+                <h2>Últimos pesajes</h2>
+                <span className="nl-section-meta">{weights.length} registros</span>
+              </div>
+              <ul className="nl-list">
+                {[...weights]
+                  .reverse()
+                  .slice(0, 10)
+                  .map((w) => (
+                    <li key={w.id} className="nl-list-item">
+                      <div>
+                        <div className="nl-fw-bold nl-tabular">{w.weight_kg} kg</div>
+                        <div className="nl-text-sm nl-muted nl-tabular">
+                          {w.logged_date}
+                          {w.notes ? ` · ${w.notes}` : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="nl-btn nl-btn--danger-outline nl-btn--icon"
+                        aria-label={`Eliminar registro del ${w.logged_date}`}
+                        onClick={() => handleDeleteWeight(w.id)}
+                      >
+                        <i className="bi bi-trash3" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </section>
           ) : null}
         </div>
 
-        <div className="position-relative pt-3">
-          <div
-            className="position-absolute start-0 end-0"
-            style={{
-              bottom: `calc(1.75rem + ${targetLinePct * 0.78}%)`,
-              borderTop: '1px dashed var(--nl-brand)',
-              opacity: 0.55,
-              pointerEvents: 'none',
-            }}
-            aria-hidden="true"
-          />
+        {/* Columna derecha: Calorías últimos 7 días */}
+        <section className="nl-panel nl-stack nl-stack--sm">
+          <div className="nl-row nl-row--between nl-row--baseline">
+            <div>
+              <h2>Calorías de la semana</h2>
+              <p className="nl-text-sm nl-muted nl-tabular" style={{ marginBlockStart: '0.2rem' }}>
+                Meta diaria: {targetCalories} kcal
+              </p>
+            </div>
+            {avgCalories > 0 ? (
+              <div className="nl-text-end nl-tabular">
+                <div className="nl-fw-bold">{avgCalories} kcal</div>
+                <div className="nl-text-sm nl-muted">promedio</div>
+              </div>
+            ) : null}
+          </div>
 
-          <div
-            className="d-flex align-items-end justify-content-between gap-2"
-            style={{ blockSize: 150 }}
-            role="list"
-            aria-label="Calorías diarias de los últimos 7 días"
-          >
-            {last7DaysBars.map((day) => {
-              const pct = Math.min(100, Math.round((day.calories / maxBarKcal) * 100));
-              const over = day.calories > targetCalories;
-              return (
-                <div
-                  key={day.date}
-                  role="listitem"
-                  aria-label={`${day.date}: ${day.calories} kcal`}
-                  className="flex-grow-1 d-flex flex-column align-items-center h-100 justify-content-end nl-tabular"
-                >
-                  <div className="nl-muted mb-1" style={{ fontSize: '0.75rem' }}>
-                    {day.calories > 0 ? day.calories : '—'}
-                  </div>
+          <div style={{ position: 'relative', paddingBlockStart: '1rem' }}>
+            <div
+              style={{
+                position: 'absolute',
+                insetInline: 0,
+                bottom: `calc(1.9rem + ${targetLinePct * 0.78}%)`,
+                borderTop: '1px dashed var(--nl-brand)',
+                opacity: 0.6,
+                pointerEvents: 'none',
+              }}
+              aria-hidden="true"
+            />
+
+            <div
+              className="nl-row nl-row--between"
+              style={{ alignItems: 'flex-end', blockSize: 175 }}
+              role="list"
+              aria-label="Calorías diarias de los últimos 7 días"
+            >
+              {last7DaysBars.map((day) => {
+                const pct = Math.min(100, Math.round((day.calories / maxBarKcal) * 100));
+                const over = day.calories > targetCalories;
+                return (
                   <div
-                    className="w-100 rounded-top"
+                    key={day.date}
+                    role="listitem"
+                    aria-label={`${day.date}: ${day.calories} kcal`}
+                    className="nl-flex-1 nl-tabular"
                     style={{
-                      maxInlineSize: 28,
-                      blockSize: `${Math.max(5, pct)}%`,
-                      backgroundColor:
-                        day.calories === 0
-                          ? 'var(--nl-surface-elevated)'
-                          : day.isToday
-                            ? 'var(--nl-brand)'
-                            : over
-                              ? 'var(--nl-carbs)'
-                              : 'var(--nl-border)',
-                    }}
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="small fw-bold mt-1 text-uppercase"
-                    style={{
-                      color: day.isToday ? 'var(--nl-brand)' : 'var(--nl-muted)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      blockSize: '100%',
                     }}
                   >
-                    {day.shortLabel}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Historial de pesajes */}
-      {weights.length > 0 ? (
-        <section className="nl-card p-3">
-          <div className="d-flex align-items-center justify-content-between mb-2">
-            <h2 className="nl-section-label mb-0">Últimos pesajes</h2>
-            <span className="small nl-muted nl-tabular">{weights.length} registros</span>
-          </div>
-          <ul className="list-group list-group-flush">
-            {[...weights]
-              .reverse()
-              .slice(0, 10)
-              .map((w) => (
-                <li
-                  key={w.id}
-                  className="list-group-item px-0 d-flex align-items-center justify-content-between gap-2 bg-transparent"
-                >
-                  <div>
-                    <div className="fw-bold nl-tabular">{w.weight_kg} kg</div>
-                    <div className="small nl-muted nl-tabular">
-                      {w.logged_date}
-                      {w.notes ? ` · ${w.notes}` : ''}
+                    <div className="nl-text-sm nl-muted" style={{ marginBlockEnd: '0.3rem' }}>
+                      {day.calories > 0 ? day.calories : '-'}
+                    </div>
+                    <div
+                      style={{
+                        inlineSize: '100%',
+                        maxInlineSize: 32,
+                        blockSize: `${Math.max(6, pct)}%`,
+                        borderRadius: '0.4rem 0.4rem 0 0',
+                        backgroundColor:
+                          day.calories === 0
+                            ? 'var(--nl-surface-subtle)'
+                            : day.isToday
+                              ? 'var(--nl-brand)'
+                              : over
+                                ? 'var(--nl-carbs)'
+                                : 'var(--nl-border-strong)',
+                      }}
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="nl-text-sm nl-fw-bold"
+                      style={{
+                        marginBlockStart: '0.35rem',
+                        textTransform: 'uppercase',
+                        color: day.isToday ? 'var(--nl-brand)' : 'var(--nl-muted)',
+                      }}
+                    >
+                      {day.shortLabel}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm nl-ghost-btn text-danger"
-                    aria-label={`Eliminar registro del ${w.logged_date}`}
-                    onClick={() => handleDeleteWeight(w.id)}
-                  >
-                    <i className="bi bi-trash3" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-          </ul>
+                );
+              })}
+            </div>
+          </div>
         </section>
-      ) : null}
+      </div>
 
       <NativeDialog
         open={dialogOpen}
@@ -427,13 +450,13 @@ export function ProgressClient({
         title="Registrar peso corporal"
       >
         {dialogErrorMsg ? (
-          <div className="alert alert-danger py-2 small" role="alert">
-            {dialogErrorMsg}
+          <div className="nl-alert nl-alert--danger" style={{ marginBlockEnd: '1rem' }} role="alert">
+            <span>{dialogErrorMsg}</span>
           </div>
         ) : null}
-        <form onSubmit={handleSaveWeight}>
-          <div className="mb-3">
-            <label htmlFor="weight-kg" className="form-label fw-semibold">
+        <form onSubmit={handleSaveWeight} className="nl-stack nl-stack--sm">
+          <div className="nl-field">
+            <label htmlFor="weight-kg" className="nl-label">
               Peso (kg)
             </label>
             <input
@@ -444,52 +467,50 @@ export function ProgressClient({
               max="400"
               required
               autoFocus
-              className="form-control nl-tabular"
+              className="nl-input nl-tabular"
               value={weightInput}
               onChange={(e) => setWeightInput(e.target.value)}
             />
           </div>
-          <div className="mb-3">
-            <label htmlFor="weight-date" className="form-label fw-semibold">
+          <div className="nl-field">
+            <label htmlFor="weight-date" className="nl-label">
               Fecha
             </label>
             <input
               id="weight-date"
               type="date"
               required
-              className="form-control nl-tabular"
+              className="nl-input nl-tabular"
               value={dateInput}
               onChange={(e) => setDateInput(e.target.value)}
             />
           </div>
-          <div className="mb-3">
-            <label htmlFor="weight-notes" className="form-label fw-semibold">
+          <div className="nl-field">
+            <label htmlFor="weight-notes" className="nl-label">
               Nota opcional
             </label>
             <input
               id="weight-notes"
               type="text"
               maxLength={160}
-              className="form-control"
+              className="nl-input"
               placeholder="Ej: En ayunas"
               value={notesInput}
               onChange={(e) => setNotesInput(e.target.value)}
             />
           </div>
-          <div className="d-flex justify-content-end gap-2">
-            <button
-              type="button"
-              className="btn nl-ghost-btn"
-              onClick={closeWeightDialog}
-            >
+          <div className="nl-row nl-row--end" style={{ marginBlockStart: '0.5rem' }}>
+            <button type="button" className="nl-btn nl-btn--ghost" onClick={closeWeightDialog}>
               Cancelar
             </button>
-            <button type="submit" className="btn nl-brand-btn" disabled={saving}>
+            <button type="submit" className="nl-btn nl-btn--primary" disabled={saving}>
               {saving ? 'Guardando...' : 'Guardar peso'}
             </button>
           </div>
         </form>
       </NativeDialog>
+
+      <ToastAviso message={toastMsg} onDismiss={() => setToastMsg(null)} />
     </AppShell>
   );
 }

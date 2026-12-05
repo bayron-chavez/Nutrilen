@@ -47,7 +47,6 @@ export function NativeDialog({
     return () => dialog.removeEventListener('close', handleClose);
   }, [onClose]);
 
-  // Fallback para navegadores que aún no soportan closedby="any" (ej. Safari)
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !lightDismiss) return;
@@ -96,7 +95,7 @@ export function NativeDialog({
         </h2>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary rounded-circle"
+          className="nl-btn nl-btn--ghost nl-btn--icon nl-btn--pill"
           aria-label="Cerrar ventana"
           onClick={() => dialogRef.current?.close()}
         >
